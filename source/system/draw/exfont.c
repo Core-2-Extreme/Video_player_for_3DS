@@ -132,7 +132,7 @@ uint32_t Exfont_init(void)
 	free(fs_buffer);
 	fs_buffer = NULL;
 
-	util_exfont_num_of_right_left_characters = characters - 1;
+	util_exfont_num_of_right_left_characters = characters;
 
 	util_exfont_font_start_num[0] = 0;
 	for (uint16_t i = 1; i < DEF_EXFONT_NUM_OF_FONT_NAME; i++)
@@ -1565,7 +1565,7 @@ static void Exfont_unload_exfont(uint16_t exfont_id)
 	{
 		util_exfont_loaded_external_font[exfont_id] = false;
 
-		for (uint32_t j = util_exfont_font_start_num[exfont_id]; j < util_exfont_font_characters[exfont_id]; j++)
+		for (uint32_t j = util_exfont_font_start_num[exfont_id]; j < (util_exfont_font_start_num[exfont_id] + util_exfont_font_characters[exfont_id]); j++)
 			util_exfont_font_images[j].tex = NULL;
 
 		if(exfont_id == DEF_EXFONT_BLOCK_CJK_UNIFIED_IDEOGRAPHS)

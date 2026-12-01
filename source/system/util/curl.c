@@ -135,7 +135,7 @@ static size_t Util_curl_write_callback(char* input_data, size_t size, size_t nme
 	Http_data* http_data = (Http_data*)user_data;
 
 	if(!user_data)
-		return -1;
+		return CURL_WRITEFUNC_ERROR;
 
 	//Out of memory.
 	if((http_data->used_size_internal + input_size) > http_data->max_size)
@@ -171,7 +171,7 @@ static size_t Util_curl_write_callback(char* input_data, size_t size, size_t nme
 	if(http_data->used_size)
 		*http_data->used_size = 0;
 
-	return -1;
+	return CURL_WRITEFUNC_ERROR;
 }
 
 static size_t Util_curl_save_callback(char* input_data, size_t size, size_t nmemb, void* user_data)
@@ -182,7 +182,7 @@ static size_t Util_curl_save_callback(char* input_data, size_t size, size_t nmem
 	Http_data* http_data = (Http_data*)user_data;
 
 	if(!user_data)
-		return -1;
+		return CURL_WRITEFUNC_ERROR;
 
 	http_data->used_size_internal += input_size;
 	if(http_data->used_size)
@@ -198,7 +198,7 @@ static size_t Util_curl_save_callback(char* input_data, size_t size, size_t nmem
 		else
 		{
 			DEF_LOG_RESULT(Util_file_save_to_file, false, result);
-			return -1;
+			return CURL_WRITEFUNC_ERROR;
 		}
 	}
 	//If we run out of buffer, save it.
@@ -224,7 +224,7 @@ static size_t Util_curl_save_callback(char* input_data, size_t size, size_t nmem
 	else
 	{
 		DEF_LOG_RESULT(Util_file_save_to_file, false, result);
-		return -1;
+		return CURL_WRITEFUNC_ERROR;
 	}
 }
 

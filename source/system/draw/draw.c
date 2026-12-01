@@ -545,6 +545,7 @@ uint32_t Draw_texture_set_data_direct(Draw_image_data* image, uint8_t* raw_image
 
 uint32_t Draw_texture_set_data(Draw_image_data* image, uint8_t* raw_image, uint32_t pic_width, uint32_t pic_height, uint32_t width_offset, uint32_t height_offset)
 {
+	bool is_x_max_odd = false;
 	uint8_t pixel_size = 0;
 	uint8_t increase_list_x_offset = 0;
 	uint8_t increase_list_y_offset = 0;
@@ -599,6 +600,12 @@ uint32_t Draw_texture_set_data(Draw_image_data* image, uint8_t* raw_image, uint3
 	image->subtex->bottom = (1 - (y_max / (float)image->c2d.tex->height));
 	image->c2d.subtex = image->subtex;
 
+	if((x_max % 2) != 0)
+	{
+		x_max--;
+		is_x_max_odd = true;
+	}
+
 	if(pixel_size == 2)
 	{
 		for(uint32_t k = 0; k < y_max; k++)
@@ -616,6 +623,17 @@ uint32_t Draw_texture_set_data(Draw_image_data* image, uint8_t* raw_image, uint3
 				if(increase_list_x_offset >= DEF_UTIL_ARRAY_NUM_OF_ELEMENTS(increase_list_x))
 					increase_list_x_offset = 0;
 			}
+
+			if(is_x_max_odd)
+			{
+				//Copy last 1 pixel (for this row).
+				uint32_t src_offset = Draw_convert_to_pos((k + height_offset), (x_max + width_offset), pic_height, pic_width, pixel_size);
+				uint32_t* dst = (uint32_t*)(&((uint8_t*)image->c2d.tex->data)[c3d_pos + c3d_offset]);
+				uint32_t* src = (uint32_t*)(&raw_image[src_offset]);
+
+				*((uint16_t*)dst) = *((uint16_t*)src);
+			}
+
 			increase_list_x_offset = 0;
 			c3d_pos = 0;
 
@@ -646,6 +664,18 @@ uint32_t Draw_texture_set_data(Draw_image_data* image, uint8_t* raw_image, uint3
 				if(increase_list_x_offset >= DEF_UTIL_ARRAY_NUM_OF_ELEMENTS(increase_list_x))
 					increase_list_x_offset = 0;
 			}
+
+			if(is_x_max_odd)
+			{
+				//Copy last 1 pixel (for this row).
+				uint32_t src_offset = Draw_convert_to_pos((k + height_offset), (x_max + width_offset), pic_height, pic_width, pixel_size);
+				uint32_t* dst = (uint32_t*)(&((uint8_t*)image->c2d.tex->data)[c3d_pos + c3d_offset]);
+				uint32_t* src = (uint32_t*)(&raw_image[src_offset]);
+
+				*((uint16_t*)dst) = *((uint16_t*)src);
+				((uint8_t*)dst)[2] = ((uint8_t*)src)[2];
+			}
+
 			increase_list_x_offset = 0;
 			c3d_pos = 0;
 
@@ -676,6 +706,17 @@ uint32_t Draw_texture_set_data(Draw_image_data* image, uint8_t* raw_image, uint3
 				if(increase_list_x_offset >= DEF_UTIL_ARRAY_NUM_OF_ELEMENTS(increase_list_x))
 					increase_list_x_offset = 0;
 			}
+
+			if(is_x_max_odd)
+			{
+				//Copy last 1 pixel (for this row).
+				uint32_t src_offset = Draw_convert_to_pos((k + height_offset), (x_max + width_offset), pic_height, pic_width, pixel_size);
+				uint32_t* dst = (uint32_t*)(&((uint8_t*)image->c2d.tex->data)[c3d_pos + c3d_offset]);
+				uint32_t* src = (uint32_t*)(&raw_image[src_offset]);
+
+				*dst = *src;
+			}
+
 			increase_list_x_offset = 0;
 			c3d_pos = 0;
 

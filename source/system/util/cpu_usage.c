@@ -82,6 +82,17 @@ uint32_t Util_cpu_usage_init(void)
 
 	nintendo_api_failed:
 	util_cpu_usage_init = false;
+	for(uint8_t i = 0; i < (DEF_CPU_USAGE_MAX_CORES + 1); i++)
+	{
+		if(util_cpu_usage_thread_handle[i])
+		{
+			//Make sure thread can exit as quick as possible.
+			svcSetThreadPriority(threadGetHandle(util_cpu_usage_thread_handle[i]), DEF_THREAD_SYSTEM_PRIORITY_REALTIME);
+
+			threadJoin(util_cpu_usage_thread_handle[i], DEF_THREAD_WAIT_TIME);
+			threadFree(util_cpu_usage_thread_handle[i]);
+		}
+	}
 	return DEF_ERR_OTHER;
 }
 

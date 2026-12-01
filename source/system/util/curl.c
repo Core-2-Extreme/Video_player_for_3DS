@@ -294,11 +294,7 @@ static uint32_t Util_curl_request(CURL** curl_handle, const char* url, const cha
 		goto curl_api_failed;
 	}
 
-	if(method == CURLOPT_POST)
-		result = curl_easy_setopt(*curl_handle, CURLOPT_POST, 1);
-	else
-		result = curl_easy_setopt(*curl_handle, CURLOPT_HTTPGET, 1);
-
+	result = curl_easy_setopt(*curl_handle, method, 1);
 	if (result != CURLE_OK)
 	{
 		DEF_LOG_RESULT(curl_easy_setopt, false, result);

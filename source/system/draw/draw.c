@@ -606,125 +606,58 @@ uint32_t Draw_texture_set_data(Draw_image_data* image, uint8_t* raw_image, uint3
 		is_x_max_odd = true;
 	}
 
-	if(pixel_size == 2)
+	for(uint32_t k = 0; k < y_max; k++)
 	{
-		for(uint32_t k = 0; k < y_max; k++)
+		for(uint32_t i = 0; i < x_max; i += 2)
 		{
-			for(uint32_t i = 0; i < x_max; i += 2)
-			{
-				uint32_t src_offset = Draw_convert_to_pos((k + height_offset), (i + width_offset), pic_height, pic_width, pixel_size);
-				uint32_t* dst = (uint32_t*)(&((uint8_t*)image->c2d.tex->data)[c3d_pos + c3d_offset]);
-				uint32_t* src = (uint32_t*)(&raw_image[src_offset]);
+			uint32_t src_offset = Draw_convert_to_pos((k + height_offset), (i + width_offset), pic_height, pic_width, pixel_size);
+			uint32_t* dst = (uint32_t*)(&((uint8_t*)image->c2d.tex->data)[c3d_pos + c3d_offset]);
+			uint32_t* src = (uint32_t*)(&raw_image[src_offset]);
 
+			if(pixel_size == 2)
 				*dst = *src;
-
-				c3d_pos += increase_list_x[increase_list_x_offset];
-				increase_list_x_offset++;
-				if(increase_list_x_offset >= DEF_UTIL_ARRAY_NUM_OF_ELEMENTS(increase_list_x))
-					increase_list_x_offset = 0;
-			}
-
-			if(is_x_max_odd)
+			else if(pixel_size == 3)
 			{
-				//Copy last 1 pixel (for this row).
-				uint32_t src_offset = Draw_convert_to_pos((k + height_offset), (x_max + width_offset), pic_height, pic_width, pixel_size);
-				uint32_t* dst = (uint32_t*)(&((uint8_t*)image->c2d.tex->data)[c3d_pos + c3d_offset]);
-				uint32_t* src = (uint32_t*)(&raw_image[src_offset]);
-
+				*dst++ = *src++;
 				*((uint16_t*)dst) = *((uint16_t*)src);
 			}
+			else if(pixel_size == 4)
+			{
+				*dst++ = *src++;
+				*dst = *src;
+			}
 
-			increase_list_x_offset = 0;
-			c3d_pos = 0;
-
-			c3d_offset += increase_list_y[increase_list_y_offset];
-			increase_list_y_offset++;
-			if(increase_list_y_offset >= DEF_UTIL_ARRAY_NUM_OF_ELEMENTS(increase_list_y))
-				increase_list_y_offset = 0;
+			c3d_pos += increase_list_x[increase_list_x_offset];
+			increase_list_x_offset++;
+			if(increase_list_x_offset >= DEF_UTIL_ARRAY_NUM_OF_ELEMENTS(increase_list_x))
+				increase_list_x_offset = 0;
 		}
-	}
-	else if(pixel_size == 3)
-	{
-		for(uint32_t k = 0; k < y_max; k++)
+
+		if(is_x_max_odd)
 		{
-			for(uint32_t i = 0; i < x_max; i += 2)
-			{
-				uint32_t src_offset = Draw_convert_to_pos((k + height_offset), (i + width_offset), pic_height, pic_width, pixel_size);
-				uint32_t* dst = (uint32_t*)(&((uint8_t*)image->c2d.tex->data)[c3d_pos + c3d_offset]);
-				uint32_t* src = (uint32_t*)(&raw_image[src_offset]);
+			//Copy last 1 pixel (for this row).
+			uint32_t src_offset = Draw_convert_to_pos((k + height_offset), (x_max + width_offset), pic_height, pic_width, pixel_size);
+			uint32_t* dst = (uint32_t*)(&((uint8_t*)image->c2d.tex->data)[c3d_pos + c3d_offset]);
+			uint32_t* src = (uint32_t*)(&raw_image[src_offset]);
 
-				*dst = *src;
-
-				dst++;
-				src++;
+			if(pixel_size == 2)
 				*((uint16_t*)dst) = *((uint16_t*)src);
-
-				c3d_pos += increase_list_x[increase_list_x_offset];
-				increase_list_x_offset++;
-				if(increase_list_x_offset >= DEF_UTIL_ARRAY_NUM_OF_ELEMENTS(increase_list_x))
-					increase_list_x_offset = 0;
-			}
-
-			if(is_x_max_odd)
+			else if(pixel_size == 3)
 			{
-				//Copy last 1 pixel (for this row).
-				uint32_t src_offset = Draw_convert_to_pos((k + height_offset), (x_max + width_offset), pic_height, pic_width, pixel_size);
-				uint32_t* dst = (uint32_t*)(&((uint8_t*)image->c2d.tex->data)[c3d_pos + c3d_offset]);
-				uint32_t* src = (uint32_t*)(&raw_image[src_offset]);
-
 				*((uint16_t*)dst) = *((uint16_t*)src);
 				((uint8_t*)dst)[2] = ((uint8_t*)src)[2];
 			}
-
-			increase_list_x_offset = 0;
-			c3d_pos = 0;
-
-			c3d_offset += increase_list_y[increase_list_y_offset];
-			increase_list_y_offset++;
-			if(increase_list_y_offset >= DEF_UTIL_ARRAY_NUM_OF_ELEMENTS(increase_list_y))
-				increase_list_y_offset = 0;
+			else if(pixel_size == 4)
+				*dst = *src;
 		}
-	}
-	else if(pixel_size == 4)
-	{
-		for(uint32_t k = 0; k < y_max; k++)
-		{
-			for(uint32_t i = 0; i < x_max; i += 2)
-			{
-				uint32_t src_offset = Draw_convert_to_pos((k + height_offset), (i + width_offset), pic_height, pic_width, pixel_size);
-				uint32_t* dst = (uint32_t*)(&((uint8_t*)image->c2d.tex->data)[c3d_pos + c3d_offset]);
-				uint32_t* src = (uint32_t*)(&raw_image[src_offset]);
 
-				*dst = *src;
+		increase_list_x_offset = 0;
+		c3d_pos = 0;
 
-				dst++;
-				src++;
-				*dst = *src;
-
-				c3d_pos += increase_list_x[increase_list_x_offset];
-				increase_list_x_offset++;
-				if(increase_list_x_offset >= DEF_UTIL_ARRAY_NUM_OF_ELEMENTS(increase_list_x))
-					increase_list_x_offset = 0;
-			}
-
-			if(is_x_max_odd)
-			{
-				//Copy last 1 pixel (for this row).
-				uint32_t src_offset = Draw_convert_to_pos((k + height_offset), (x_max + width_offset), pic_height, pic_width, pixel_size);
-				uint32_t* dst = (uint32_t*)(&((uint8_t*)image->c2d.tex->data)[c3d_pos + c3d_offset]);
-				uint32_t* src = (uint32_t*)(&raw_image[src_offset]);
-
-				*dst = *src;
-			}
-
-			increase_list_x_offset = 0;
-			c3d_pos = 0;
-
-			c3d_offset += increase_list_y[increase_list_y_offset];
-			increase_list_y_offset++;
-			if(increase_list_y_offset >= DEF_UTIL_ARRAY_NUM_OF_ELEMENTS(increase_list_y))
-				increase_list_y_offset = 0;
-		}
+		c3d_offset += increase_list_y[increase_list_y_offset];
+		increase_list_y_offset++;
+		if(increase_list_y_offset >= DEF_UTIL_ARRAY_NUM_OF_ELEMENTS(increase_list_y))
+			increase_list_y_offset = 0;
 	}
 
 	C3D_TexFlush(image->c2d.tex);

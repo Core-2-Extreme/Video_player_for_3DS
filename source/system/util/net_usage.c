@@ -31,27 +31,98 @@
 //N/A.
 
 //Prototypes.
-extern ssize_t __real_recvfrom(int sockfd, void *buf, size_t len, int flags, struct sockaddr *src_addr, socklen_t *addrlen);
-extern ssize_t __real_sendto(int sockfd, const void *buf, size_t len, int flags, const struct sockaddr *dest_addr, socklen_t addrlen);
-extern Result __real_httpcDownloadData(httpcContext *context, u8* buffer, u32 size, u32 *downloadedsize);
-ssize_t __wrap_recvfrom(int sockfd, void *buf, size_t len, int flags, struct sockaddr *src_addr, socklen_t *addrlen);
-ssize_t __wrap_sendto(int sockfd, const void *buf, size_t len, int flags, const struct sockaddr *dest_addr, socklen_t addrlen);
-Result __wrap_httpcDownloadData(httpcContext *context, u8* buffer, u32 size, u32 *downloadedsize);
-static void Util_net_usage_increment_speed(uint32_t size, bool is_download);
 void Util_net_usage_calculate_thread(void* arg);
 
 //Variables.
 static bool util_net_usage_init = false;
 static bool util_net_usage_show_flag = false;
 static uint32_t util_net_usage_download_speed = 0;
-static uint32_t util_net_usage_download_speed_cache = 0;
 static uint32_t util_net_usage_upload_speed = 0;
-static uint32_t util_net_usage_upload_speed_cache = 0;
 static Sync_data util_net_usage_mutex = { 0, };
 static Thread util_net_usage_thread_handle = 0;
 static Handle util_net_usage_timer_handle = 0;
 
 //Code.
+
+
+
+
+//todo replace with libctru API after https://github.com/devkitPro/libctru/pull/613 got merged.
+#include <errno.h>
+#define SYNC_ERROR ENODEV
+#define NETOPT_STACK_STATISTICS 0x1006
+
+typedef struct
+{
+	u64 r_total_size;          ///< Total received data size in bytes (unicast + broadcast + multicast).
+	u32 r_success_non_unicast; ///< Number of broadcast or multicast packets received.
+	u32 r_success_unicast;     ///< Number of unicast packets received.
+	u32 r_disallowed;          ///< Number of packets dropped because stack was disallowed to RX.
+	u32 unused_0x14;
+	u32 r_unknown_buffer_id;   ///< Number of packets dropped due to internal buffer ID mismatch.
+	u32 s_success_unicast;     ///< Number of unicast packets sent.
+	u64 s_total_size;          ///< Total sent data size in bytes (unicast + broadcast + multicast).
+	u32 s_success_non_unicast; ///< Number of broadcast or multicast packets sent.
+	u32 s_disallowed;          ///< Number of packets dropped because stack was disallowed to TX.
+	u32 unused_0x30;
+	u32 unused_0x34;
+} SOCU_StackStatistics;
+
+s32 _net_convert_error(s32 sock_retval);
+
+static int SOCU_GetNetworkOpt_(Handle handle, int level, NetworkOpt optname, void * optval, socklen_t * optlen)
+{
+	int			  i, ret;
+	u32			  *cmdbuf	  = getThreadCommandBuffer();
+	u32			  *staticbufs = getThreadStaticBuffers();
+	u32			  saved_threadstorage[2];
+
+	cmdbuf[0] = IPC_MakeHeader(0x1A,3,0); //0x1A00C0
+	cmdbuf[1] = level;
+	cmdbuf[2] = optname;
+	cmdbuf[3] = *optlen;
+
+	// Save the thread storage values
+	for(i = 0 ; i < 2 ; ++i)
+		saved_threadstorage[i] = staticbufs[i];
+
+	staticbufs[0] = IPC_Desc_StaticBuffer(*optlen, 0);
+	staticbufs[1] = (u32)optval;
+
+	ret = svcSendSyncRequest(handle);
+
+	// Restore the thread storage values
+	for(i = 0 ; i < 2 ; ++i)
+		staticbufs[i] = saved_threadstorage[i];
+
+	if(R_FAILED(ret)) {
+		errno = SYNC_ERROR;
+		return ret;
+	}
+
+	ret = (int)cmdbuf[1];
+	if(R_FAILED(ret))
+	{
+		errno = SYNC_ERROR;
+		return ret;
+
+	}
+
+	ret = _net_convert_error(cmdbuf[2]);
+
+	if(ret < 0) {
+		errno = -ret;
+		return -1;
+	}
+
+	*optlen = cmdbuf[3];
+
+	return ret;
+}
+
+
+
+
 uint32_t Util_net_usage_init(void)
 {
 	uint32_t result = DEF_ERR_OTHER;
@@ -177,70 +248,21 @@ void Util_net_usage_draw(void)
 	DRAW_X_ALIGN_RIGHT, DRAW_Y_ALIGN_TOP, NET_USAGE_WIDTH, NET_USAGE_HEIGHT, DRAW_BACKGROUND_UNDER_TEXT, &background, DEF_DRAW_WEAK_WHITE);
 }
 
-ssize_t __wrap_recvfrom(int sockfd, void *buf, size_t len, int flags, struct sockaddr *src_addr, socklen_t *addrlen)
-{
-	if(util_net_usage_init)
-	{
-		int32_t result = __real_recvfrom(sockfd, buf, len, flags, src_addr, addrlen);
-
-		if(result > 0)
-			Util_net_usage_increment_speed(result, true);
-
-		return result;
-	}
-	else
-		return __real_recvfrom(sockfd, buf, len, flags, src_addr, addrlen);
-}
-
-ssize_t __wrap_sendto(int sockfd, const void *buf, size_t len, int flags, const struct sockaddr *dest_addr, socklen_t addrlen)
-{
-	if(util_net_usage_init)
-	{
-		int32_t result = __real_sendto(sockfd, buf, len, flags, dest_addr, addrlen);
-
-		if(result > 0)
-			Util_net_usage_increment_speed(result, false);
-
-		return result;
-	}
-	else
-		return __real_sendto(sockfd, buf, len, flags, dest_addr, addrlen);
-}
-
-Result __wrap_httpcDownloadData(httpcContext *context, u8* buffer, u32 size, u32 *downloadedsize)
-{
-	if(util_net_usage_init)
-	{
-		uint32_t result = __real_httpcDownloadData(context, buffer, size, downloadedsize);
-
-		if((result == DEF_SUCCESS || result == HTTPC_RESULTCODE_DOWNLOADPENDING) && downloadedsize)
-			Util_net_usage_increment_speed(*downloadedsize, true);
-
-		return result;
-	}
-	else
-		return __real_httpcDownloadData(context, buffer, size, downloadedsize);
-}
-
-static void Util_net_usage_increment_speed(uint32_t size, bool is_download)
-{
-	Util_sync_lock(&util_net_usage_mutex, UINT64_MAX);
-	//Increment bytes downloaded/uploaded.
-	if(is_download)
-		util_net_usage_download_speed_cache += size;
-	else
-		util_net_usage_upload_speed_cache += size;
-
-	Util_sync_unlock(&util_net_usage_mutex);
-}
-
 void Util_net_usage_calculate_thread(void* arg)
 {
 	(void)arg;
+	Handle socket_handle = 0;
+	uint32_t size = 0;
+	SOCU_StackStatistics stack_old = { 0, };
+	SOCU_StackStatistics stack = { 0, };
 	DEF_LOG_STRING("Thread started.");
 
 	svcCreateTimer(&util_net_usage_timer_handle, RESET_PULSE);
 	svcSetTimer(util_net_usage_timer_handle, 0, DEF_UTIL_MS_TO_NS(1000));
+	srvGetServiceHandle(&socket_handle, "soc:U");
+
+	size = sizeof(SOCU_StackStatistics);
+	SOCU_GetNetworkOpt_(socket_handle, SOL_CONFIG, NETOPT_STACK_STATISTICS, &stack, &size);
 
 	while(util_net_usage_init)
 	{
@@ -249,33 +271,37 @@ void Util_net_usage_calculate_thread(void* arg)
 
 		Util_sync_lock(&util_net_usage_mutex, UINT64_MAX);
 
-		//Update DL/UL speed.
-		util_net_usage_download_speed = util_net_usage_download_speed_cache;
-		util_net_usage_upload_speed = util_net_usage_upload_speed_cache;
-		util_net_usage_download_speed_cache = 0;
-		util_net_usage_upload_speed_cache = 0;
+		memcpy(&stack_old, &stack, sizeof(GSPGPU_PerfLog));
+		size = sizeof(SOCU_StackStatistics);
+		if(SOCU_GetNetworkOpt_(socket_handle, SOL_CONFIG, NETOPT_STACK_STATISTICS, &stack, &size) == DEF_SUCCESS)
+		{
+			//Update DL/UL speed.
+			if(stack.r_total_size < stack_old.r_total_size || stack.s_total_size < stack_old.s_total_size)
+			{
+				//Possible stack reset, just use 0 for this update.
+				util_net_usage_download_speed = 0;
+				util_net_usage_upload_speed = 0;
+			}
+			else
+			{
+				util_net_usage_download_speed = (stack.r_total_size - stack_old.r_total_size);
+				util_net_usage_upload_speed = (stack.s_total_size - stack_old.s_total_size);
+			}
+		}
+		else
+		{
+			util_net_usage_download_speed = 0;
+			util_net_usage_upload_speed = 0;
+		}
+
 		Util_sync_unlock(&util_net_usage_mutex);
 	}
 
 	svcCancelTimer(util_net_usage_timer_handle);
 	svcCloseHandle(util_net_usage_timer_handle);
+	svcCloseHandle(socket_handle);
 
 	DEF_LOG_STRING("Thread exit.");
 	threadExit(0);
 }
-
-#else
-#include "3ds.h"
-
-extern ssize_t __real_recvfrom(int sockfd, void *buf, size_t len, int flags, struct sockaddr *src_addr, socklen_t *addrlen);
-extern ssize_t __real_sendto(int sockfd, const void *buf, size_t len, int flags, const struct sockaddr *dest_addr, socklen_t addrlen);
-extern Result __real_httpcDownloadData(httpcContext *context, u8* buffer, u32 size, u32 *downloadedsize);
-ssize_t __wrap_recvfrom(int sockfd, void *buf, size_t len, int flags, struct sockaddr *src_addr, socklen_t *addrlen);
-ssize_t __wrap_sendto(int sockfd, const void *buf, size_t len, int flags, const struct sockaddr *dest_addr, socklen_t addrlen);
-Result __wrap_httpcDownloadData(httpcContext *context, u8* buffer, u32 size, u32 *downloadedsize);
-
-ssize_t __wrap_recvfrom(int sockfd, void *buf, size_t len, int flags, struct sockaddr *src_addr, socklen_t *addrlen) { return __real_recvfrom(sockfd, buf, len, flags, src_addr, addrlen); }
-ssize_t __wrap_sendto(int sockfd, const void *buf, size_t len, int flags, const struct sockaddr *dest_addr, socklen_t addrlen) { return __real_sendto(sockfd, buf, len, flags, dest_addr, addrlen); }
-Result __wrap_httpcDownloadData(httpcContext *context, u8* buffer, u32 size, u32 *downloadedsize) { return __real_httpcDownloadData(context, buffer, size, downloadedsize); }
-
 #endif //DEF_NET_USAGE_API_ENABLE

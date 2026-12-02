@@ -89,8 +89,6 @@ LDFLAGS		+= -Wl,--wrap,malloc,--wrap,calloc,--wrap,realloc,--wrap,free,--wrap,_f
 LDFLAGS		+= -Wl,--wrap,linearMemAlign,--wrap,linearRealloc,--wrap,linearGetSize,--wrap,linearFree,--wrap,linearSpaceFree
 #CPU usage monitor related.
 LDFLAGS		+= -Wl,--wrap,APT_GetAppCpuTimeLimit,--wrap,APT_SetAppCpuTimeLimit
-#NET usage monitor related.
-LDFLAGS		+= -Wl,--wrap,recvfrom,--wrap,sendto,--wrap,httpcDownloadData
 #NVS usage monitor related.
 LDFLAGS		+= -Wl,--wrap,FSUSER_CreateFile,--wrap,FSUSER_CreateDirectory,--wrap,FSUSER_OpenFile,--wrap,FSUSER_OpenFileDirectly
 LDFLAGS		+= -Wl,--wrap,FSUSER_OpenDirectory,--wrap,FSUSER_OpenArchive,--wrap,FSFILE_OpenSubFile,--wrap,FSUSER_RenameFile

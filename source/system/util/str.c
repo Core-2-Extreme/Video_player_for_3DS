@@ -288,6 +288,7 @@ static uint32_t Util_str_vformat_internal(Str_data* string, bool is_append, cons
 	uint32_t old_length = 0;
 	uint32_t new_length = 0;
 	uint32_t result = DEF_ERR_OTHER;
+	va_list args_copy;
 
 	if(!Util_str_is_valid(string) || !format_string)
 		goto invalid_arg;
@@ -300,7 +301,9 @@ static uint32_t Util_str_vformat_internal(Str_data* string, bool is_append, cons
 	buffer = &string->buffer[old_length];
 	remaining_capacity = ((string->capacity - old_length) + 1);
 
-	new_length = vsnprintf(buffer, remaining_capacity, format_string, args);
+	va_copy(args_copy, args);
+	new_length = vsnprintf(buffer, remaining_capacity, format_string, args_copy);
+	va_end(args_copy);
 	new_length += old_length;
 
 	if(new_length > string->capacity)

@@ -31,23 +31,12 @@
 //N/A.
 
 //Prototypes.
-extern void __real_C3D_FrameEnd(u8 flags);
-extern Result __real_GSPGPU_FlushDataCache(const void* adr, u32 size);
-extern Result __real_GSPGPU_InvalidateDataCache(const void* adr, u32 size);
-void __wrap_C3D_FrameEnd(u8 flags);
-Result __wrap_GSPGPU_FlushDataCache(const void* adr, u32 size);
-Result __wrap_GSPGPU_InvalidateDataCache(const void* adr, u32 size);
-static void Util_gpu_usage_increment_pending_count(void);
-static void Util_gpu_usage_decrement_pending_count_and_increment_speed(void);
 void Util_gpu_usage_calculate_thread(void* arg);
 
 //Variables.
 static bool util_gpu_usage_init = false;
 static bool util_gpu_usage_show_flag = false;
-static uint32_t util_gpu_pending_count = 0;
-static uint64_t util_gpu_usage_busy_start_ts = 0;
 static float util_gpu_usage = NAN;
-static double util_gpu_usage_ms_cache = 0;
 static Sync_data util_gpu_usage_mutex = { 0, };
 static Thread util_gpu_usage_thread_handle = 0;
 static Handle util_gpu_usage_timer_handle = 0;
@@ -69,7 +58,13 @@ uint32_t Util_gpu_usage_init(void)
 		goto error_other;
 	}
 
-	util_gpu_pending_count = 0;
+	result = GSPGPU_SetPerfLogMode(true);
+	if(result != DEF_SUCCESS)
+	{
+		DEF_LOG_RESULT(GSPGPU_SetPerfLogMode, false, result);
+		goto error_other;
+	}
+
 	util_gpu_usage_init = true;
 	util_gpu_usage_thread_handle = threadCreate(Util_gpu_usage_calculate_thread, NULL, STACK_SIZE, DEF_THREAD_SYSTEM_PRIORITY_REALTIME, 0, false);
 	if(!util_gpu_usage_thread_handle)
@@ -89,6 +84,7 @@ uint32_t Util_gpu_usage_init(void)
 	return DEF_ERR_OTHER;
 
 	error_other:
+	Util_sync_destroy(&util_gpu_usage_mutex);
 	return result;
 }
 
@@ -105,6 +101,8 @@ void Util_gpu_usage_exit(void)
 		threadFree(util_gpu_usage_thread_handle);
 	}
 	Util_sync_destroy(&util_gpu_usage_mutex);
+
+	GSPGPU_SetPerfLogMode(false);
 }
 
 float Util_gpu_usage_get_gpu_usage(void)
@@ -152,90 +150,11 @@ void Util_gpu_usage_draw(void)
 	DRAW_X_ALIGN_RIGHT, DRAW_Y_ALIGN_TOP, GPU_USAGE_WIDTH, GPU_USAGE_HEIGHT, DRAW_BACKGROUND_UNDER_TEXT, &background, DEF_DRAW_WEAK_WHITE);
 }
 
-void __wrap_C3D_FrameEnd(u8 flags)
-{
-	if(util_gpu_usage_init)
-	{
-		Util_sync_lock(&util_gpu_usage_mutex, UINT64_MAX);
-		if(util_gpu_pending_count == 0)
-			util_gpu_usage_busy_start_ts = osGetTime();
-
-		Util_sync_unlock(&util_gpu_usage_mutex);
-
-		__real_C3D_FrameEnd(flags);
-
-		Util_sync_lock(&util_gpu_usage_mutex, UINT64_MAX);
-		//Increment time consumed.
-		util_gpu_usage_ms_cache += (double)C3D_GetDrawingTime();
-		//Reset busy timestamp if pending count is 0.
-		if(util_gpu_pending_count == 0)
-			util_gpu_usage_busy_start_ts = 0;
-
-		Util_sync_unlock(&util_gpu_usage_mutex);
-	}
-	else
-		__real_C3D_FrameEnd(flags);
-}
-
-Result __wrap_GSPGPU_FlushDataCache(const void* adr, u32 size)
-{
-	if(util_gpu_usage_init)
-	{
-		uint32_t result = DEF_ERR_OTHER;
-
-		Util_gpu_usage_increment_pending_count();
-		result = __real_GSPGPU_FlushDataCache(adr, size);
-		Util_gpu_usage_decrement_pending_count_and_increment_speed();
-
-		return result;
-	}
-	else
-		return __real_GSPGPU_FlushDataCache(adr, size);
-}
-
-Result __wrap_GSPGPU_InvalidateDataCache(const void* adr, u32 size)
-{
-	if(util_gpu_usage_init)
-	{
-		uint32_t result = DEF_ERR_OTHER;
-
-		Util_gpu_usage_increment_pending_count();
-		result = __real_GSPGPU_InvalidateDataCache(adr, size);
-		Util_gpu_usage_decrement_pending_count_and_increment_speed();
-
-		return result;
-	}
-	else
-		return __real_GSPGPU_InvalidateDataCache(adr, size);
-}
-
-static void Util_gpu_usage_increment_pending_count(void)
-{
-	Util_sync_lock(&util_gpu_usage_mutex, UINT64_MAX);
-	if(util_gpu_pending_count == 0)
-		util_gpu_usage_busy_start_ts = osGetTime();
-
-	util_gpu_pending_count++;
-	Util_sync_unlock(&util_gpu_usage_mutex);
-}
-
-static void Util_gpu_usage_decrement_pending_count_and_increment_speed(void)
-{
-	Util_sync_lock(&util_gpu_usage_mutex, UINT64_MAX);
-	util_gpu_pending_count--;
-
-	//Increment time consumed if pending count is 0.
-	if(util_gpu_pending_count == 0)
-	{
-		util_gpu_usage_ms_cache += Util_get_diff(osGetTime(), util_gpu_usage_busy_start_ts, UINT64_MAX);
-		util_gpu_usage_busy_start_ts = 0;
-	}
-	Util_sync_unlock(&util_gpu_usage_mutex);
-}
-
 void Util_gpu_usage_calculate_thread(void* arg)
 {
 	(void)arg;
+	GSPGPU_PerfLog log_old = { 0, };
+	GSPGPU_PerfLog log = { 0, };
 	DEF_LOG_STRING("Thread started.");
 
 	svcCreateTimer(&util_gpu_usage_timer_handle, RESET_PULSE);
@@ -243,23 +162,25 @@ void Util_gpu_usage_calculate_thread(void* arg)
 
 	while(util_gpu_usage_init)
 	{
-		uint64_t busy_start_ts = 0;
-		double busy_time_ms = 0;
-
 		//Update GPU usage every 1000ms.
 		svcWaitSynchronization(util_gpu_usage_timer_handle, U64_MAX);
 
 		Util_sync_lock(&util_gpu_usage_mutex, UINT64_MAX);
-		busy_start_ts = util_gpu_usage_busy_start_ts;
-		busy_time_ms = util_gpu_usage_ms_cache;
 
-		if(busy_start_ts != 0)//GPU is currently busy, add time consumed since it started processing.
-			busy_time_ms += (osGetTime() - busy_start_ts);
+		memcpy(&log_old, &log, sizeof(GSPGPU_PerfLog));
+		if(GSPGPU_GetPerfLog(&log) == DEF_SUCCESS)
+		{
+			double time_us = (Util_get_diff(log.entries[GSPGPU_EVENT_PSC0].totalDurationUs, log_old.entries[GSPGPU_EVENT_PSC0].totalDurationUs, UINT32_MAX));
 
-		busy_time_ms = Util_min_d(busy_time_ms, 1000);
+			time_us += (Util_get_diff(log.entries[GSPGPU_EVENT_PSC1].totalDurationUs, log_old.entries[GSPGPU_EVENT_PSC1].totalDurationUs, UINT32_MAX));
+			time_us += (Util_get_diff(log.entries[GSPGPU_EVENT_PPF].totalDurationUs, log_old.entries[GSPGPU_EVENT_PPF].totalDurationUs, UINT32_MAX));
+			time_us += (Util_get_diff(log.entries[GSPGPU_EVENT_P3D].totalDurationUs, log_old.entries[GSPGPU_EVENT_P3D].totalDurationUs, UINT32_MAX));
 
-		util_gpu_usage = ((busy_time_ms / 1000) * 100);
-		util_gpu_usage_ms_cache = Util_max_d((util_gpu_usage_ms_cache - 1000), 0);
+			util_gpu_usage = Util_min_d((time_us / 10000.0), 100);
+		}
+		else
+			util_gpu_usage = NAN;
+
 		Util_sync_unlock(&util_gpu_usage_mutex);
 	}
 
@@ -269,20 +190,4 @@ void Util_gpu_usage_calculate_thread(void* arg)
 	DEF_LOG_STRING("Thread exit.");
 	threadExit(0);
 }
-
-#else
-#include "3ds.h"
-#include "citro3d.h"
-
-extern void __real_C3D_FrameEnd(u8 flags);
-extern Result __real_GSPGPU_FlushDataCache(const void* adr, u32 size);
-extern Result __real_GSPGPU_InvalidateDataCache(const void* adr, u32 size);
-void __wrap_C3D_FrameEnd(u8 flags);
-Result __wrap_GSPGPU_FlushDataCache(const void* adr, u32 size);
-Result __wrap_GSPGPU_InvalidateDataCache(const void* adr, u32 size);
-
-void __wrap_C3D_FrameEnd(u8 flags) { __real_C3D_FrameEnd(flags); }
-Result __wrap_GSPGPU_FlushDataCache(const void* adr, u32 size) { return __real_GSPGPU_FlushDataCache(adr, size); }
-Result __wrap_GSPGPU_InvalidateDataCache(const void* adr, u32 size) { return __real_GSPGPU_InvalidateDataCache(adr, size); }
-
 #endif //DEF_GPU_USAGE_API_ENABLE

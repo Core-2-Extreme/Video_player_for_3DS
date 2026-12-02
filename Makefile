@@ -89,8 +89,6 @@ LDFLAGS		+= -Wl,--wrap,malloc,--wrap,calloc,--wrap,realloc,--wrap,free,--wrap,_f
 LDFLAGS		+= -Wl,--wrap,linearMemAlign,--wrap,linearRealloc,--wrap,linearGetSize,--wrap,linearFree,--wrap,linearSpaceFree
 #CPU usage monitor related.
 LDFLAGS		+= -Wl,--wrap,APT_GetAppCpuTimeLimit,--wrap,APT_SetAppCpuTimeLimit
-#GPU usage monitor related.
-LDFLAGS		+= -Wl,--wrap,C3D_FrameEnd,--wrap,GSPGPU_FlushDataCache,--wrap,GSPGPU_InvalidateDataCache
 #NET usage monitor related.
 LDFLAGS		+= -Wl,--wrap,recvfrom,--wrap,sendto,--wrap,httpcDownloadData
 #NVS usage monitor related.

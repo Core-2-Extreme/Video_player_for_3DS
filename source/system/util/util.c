@@ -1278,7 +1278,7 @@ uint64_t Util_get_diff(uint64_t new_value, uint64_t old_value, uint64_t max_valu
 	if(new_value >= old_value)
 		return (new_value - old_value);
 	else
-		return (max_value - (old_value - new_value));
+		return ((max_value - (old_value - new_value)) + 1);
 }
 
 const Util_lib_info* Util_get_lib_info(void)

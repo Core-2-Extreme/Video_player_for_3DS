@@ -5799,10 +5799,11 @@ void Vid_decode_thread(void* arg)
 						osTickCounterStart(&counter);
 						result = Util_decoder_audio_decode(&audio_samples, &audio, &pos, packet_index, DEF_VID_DECODER_SESSION_ID);
 						osTickCounterUpdate(&counter);
-						vid_player.audio_decoding_time_list[DEBUG_GRAPH_ELEMENTS - 1] = osTickCounterRead(&counter);
 
 						for(uint16_t i = 1; i < DEBUG_GRAPH_ELEMENTS; i++)
 							vid_player.audio_decoding_time_list[i - 1] = vid_player.audio_decoding_time_list[i];
+
+						vid_player.audio_decoding_time_list[DEBUG_GRAPH_ELEMENTS - 1] = osTickCounterRead(&counter);
 
 						if(result == DEF_SUCCESS)
 						{
@@ -5830,20 +5831,27 @@ void Vid_decode_thread(void* arg)
 									{
 										for(uint32_t i = 0; i < (parameters.out_samples * parameters.out_ch * 2); i += 2)
 										{
-											if(*(int16_t*)(&parameters.converted[i]) * ((double)vid_player.volume / 100) > INT16_MAX)
+											int32_t sample = (*((int16_t*)(&parameters.converted[i])) * ((double)vid_player.volume / 100));
+
+											if(sample > INT16_MAX)
 											{
 												*(int16_t*)(&parameters.converted[i]) = INT16_MAX;
 												too_big = true;
 											}
+											else if(sample < INT16_MIN)
+											{
+												*(int16_t*)(&parameters.converted[i]) = INT16_MIN;
+												too_big = true;
+											}
 											else
-												*(int16_t*)(&parameters.converted[i]) = *(int16_t*)(&parameters.converted[i]) * ((double)vid_player.volume / 100);
+												*(int16_t*)(&parameters.converted[i]) = sample;
 										}
-
-										if(too_big)
-											vid_player.sub_state = (Vid_player_sub_state)(vid_player.sub_state | PLAYER_SUB_STATE_TOO_BIG);
-										else
-											vid_player.sub_state = (Vid_player_sub_state)(vid_player.sub_state & ~PLAYER_SUB_STATE_TOO_BIG);
 									}
+
+									if(too_big)
+										vid_player.sub_state = (Vid_player_sub_state)(vid_player.sub_state | PLAYER_SUB_STATE_TOO_BIG);
+									else
+										vid_player.sub_state = (Vid_player_sub_state)(vid_player.sub_state & ~PLAYER_SUB_STATE_TOO_BIG);
 
 									//Add audio to speaker buffer, wait up to 250ms.
 									for(uint8_t i = 0; i < 125; i++)

@@ -640,8 +640,10 @@ typedef struct
 	uint8_t selected_subtitle_track_cache;			//Selected subtitle track cache, this is used when user is selecting audio track.
 	uint8_t selected_subtitle_track;				//Selected subtitle track.
 	uint8_t subtitle_index;							//Next subtitle index for subtitle_data.
-	double subtitle_x_offset;						//X (horizontal) offset for subtitle.
-	double subtitle_y_offset;						//Y (vertical) offset for subtitle.
+	double subtitle_x_offset;						//X (horizontal) offset for text subtitle.
+	double subtitle_y_offset;						//Y (vertical) offset for text subtitle.
+	double subtitle_bitmap_x_offset;				//X (horizontal) offset for bitmap subtitle.
+	double subtitle_bitmap_y_offset;				//Y (vertical) offset for bitmap subtitle.
 	double subtitle_zoom;							//Zoom level for subtitle.
 	Media_s_info subtitle_info[DEF_DECODER_MAX_SUBTITLE_TRACKS];	//Subtitle info.
 	Media_s_data subtitle_data[SUBTITLE_BUFFERS];					//Subtitle data.
@@ -1408,33 +1410,24 @@ void Vid_hid(const Hid_info* key)
 
 				for(uint32_t i = 0; i < EYE_MAX; i++)
 				{
-					double sar_width = (vid_player.correct_aspect_ratio ? vid_player.video_info[i].sar_width : 1);
-					double sar_height = (vid_player.correct_aspect_ratio ? vid_player.video_info[i].sar_height : 1);
-					double x_offset_min = -(vid_player.video_info[i].width * sar_width * vid_player.video_zoom[i]);
-					double y_offset_min = -(vid_player.video_info[i].height * sar_height * vid_player.video_zoom[i]);
+					const Media_v_info* v_info = &vid_player.video_info[i];
+					double width_factor = (vid_player.correct_aspect_ratio ? v_info->sar_width : 1);
+					double height_factor = (vid_player.correct_aspect_ratio ? v_info->sar_height : 1);
+					double x_offset_min = 0;
+					double y_offset_min = 0;
 
-					//Update position.
+					//Resize video.
 					if(vid_player.move_content_mode == MOVE_VIDEO || vid_player.move_content_mode == MOVE_BOTH)
 					{
 						double new_width = 0;
 						double new_height = 0;
 
-						vid_player.video_y_offset[i] += y_changes;
 						vid_player.video_x_offset[i] += x_changes;
+						vid_player.video_y_offset[i] += y_changes;
 						Vid_change_video_size(size_changes, i);
 
-						new_width = (double)vid_player.video_info[i].width * (vid_player.correct_aspect_ratio ? vid_player.video_info[i].sar_width : 1) * vid_player.video_zoom[i];
-						new_height = (double)vid_player.video_info[i].height * (vid_player.correct_aspect_ratio ? vid_player.video_info[i].sar_height : 1) * vid_player.video_zoom[i];
-
-						if(vid_player.video_x_offset[i] > 400)
-							vid_player.video_x_offset[i] = 400;
-						else if(vid_player.video_x_offset[i] < x_offset_min)
-							vid_player.video_x_offset[i] = x_offset_min;
-
-						if(vid_player.video_y_offset[i] > 480)
-							vid_player.video_y_offset[i] = 480;
-						else if(vid_player.video_y_offset[i] < y_offset_min)
-							vid_player.video_y_offset[i] = y_offset_min;
+						new_width = ((double)v_info->width * width_factor * vid_player.video_zoom[i]);
+						new_height = ((double)v_info->height * height_factor * vid_player.video_zoom[i]);
 
 						//If video is too large or small, revert it.
 						if(new_width < 20 || new_height < 20)
@@ -1442,27 +1435,67 @@ void Vid_hid(const Hid_info* key)
 						else if(new_width > 2000 || new_height > 2000)
 							Vid_change_video_size(-abs(size_changes), i);
 					}
-					if(vid_player.move_content_mode == MOVE_SUBTITLE || vid_player.move_content_mode == MOVE_BOTH)
+
+					//Clamp video position.
+					x_offset_min = -(v_info->width * width_factor * vid_player.video_zoom[i]);
+					y_offset_min = -(v_info->height * height_factor * vid_player.video_zoom[i]);
+					if(vid_player.video_x_offset[i] > 400)
+						vid_player.video_x_offset[i] = 400;
+					else if(vid_player.video_x_offset[i] < x_offset_min)
+						vid_player.video_x_offset[i] = x_offset_min;
+
+					if(vid_player.video_y_offset[i] > 480)
+						vid_player.video_y_offset[i] = 480;
+					else if(vid_player.video_y_offset[i] < y_offset_min)
+						vid_player.video_y_offset[i] = y_offset_min;
+				}
+
+				if(vid_player.move_content_mode == MOVE_SUBTITLE || vid_player.move_content_mode == MOVE_BOTH)
+				{
+					const Media_v_info* v_info = &vid_player.video_info[EYE_LEFT];
+					double width_factor = (vid_player.correct_aspect_ratio ? v_info->sar_width : 1);
+					double height_factor = (vid_player.correct_aspect_ratio ? v_info->sar_height : 1);
+					double x_offset_min = -400;
+					double y_offset_min = -240;
+
+					if(vid_player.num_of_video_tracks > 0)
 					{
-						vid_player.subtitle_y_offset += y_changes;
-						vid_player.subtitle_x_offset += x_changes;
-						vid_player.subtitle_zoom += subtitle_size_changes;
-
-						if(vid_player.subtitle_x_offset > 400)
-							vid_player.subtitle_x_offset = 400;
-						else if(vid_player.subtitle_x_offset < x_offset_min)
-							vid_player.subtitle_x_offset = x_offset_min;
-
-						if(vid_player.subtitle_y_offset > 480)
-							vid_player.subtitle_y_offset = 480;
-						else if(vid_player.subtitle_y_offset < y_offset_min)
-							vid_player.subtitle_y_offset = y_offset_min;
-
-						if(vid_player.subtitle_zoom < 0.05)
-							vid_player.subtitle_zoom = 0.05;
-						else if(vid_player.subtitle_zoom > 10)
-							vid_player.subtitle_zoom = 10;
+						x_offset_min = -(v_info->width * width_factor * vid_player.video_zoom[EYE_LEFT]);
+						y_offset_min = -(v_info->height * height_factor * vid_player.video_zoom[EYE_LEFT]);
 					}
+
+					//Resize subtitle.
+					vid_player.subtitle_x_offset += x_changes;
+					vid_player.subtitle_y_offset += y_changes;
+					vid_player.subtitle_bitmap_x_offset += x_changes;
+					vid_player.subtitle_bitmap_y_offset += y_changes;
+					vid_player.subtitle_zoom += subtitle_size_changes;
+
+					if(vid_player.subtitle_zoom < 0.05)
+						vid_player.subtitle_zoom = 0.05;
+					else if(vid_player.subtitle_zoom > 10)
+						vid_player.subtitle_zoom = 10;
+
+					//Clamp subtitle position.
+					if(vid_player.subtitle_x_offset > 400)
+						vid_player.subtitle_x_offset = 400;
+					else if(vid_player.subtitle_x_offset < x_offset_min)
+						vid_player.subtitle_x_offset = x_offset_min;
+
+					if(vid_player.subtitle_y_offset > 480)
+						vid_player.subtitle_y_offset = 480;
+					else if(vid_player.subtitle_y_offset < y_offset_min)
+						vid_player.subtitle_y_offset = y_offset_min;
+
+					if(vid_player.subtitle_bitmap_x_offset > 400)
+						vid_player.subtitle_bitmap_x_offset = 400;
+					else if(vid_player.subtitle_bitmap_x_offset < x_offset_min)
+						vid_player.subtitle_bitmap_x_offset = x_offset_min;
+
+					if(vid_player.subtitle_bitmap_y_offset > 480)
+						vid_player.subtitle_bitmap_y_offset = 480;
+					else if(vid_player.subtitle_bitmap_y_offset < y_offset_min)
+						vid_player.subtitle_bitmap_y_offset = y_offset_min;
 				}
 			}
 		}
@@ -1751,6 +1784,8 @@ void Vid_main(void)
 	double image_crop_y_end[EYE_MAX] = { 0, };
 	double bitmap_subtitle_width[SCREEN_POS_MAX] = { 0, };
 	double bitmap_subtitle_height[SCREEN_POS_MAX] = { 0, };
+	double text_subtitle_box_width[SCREEN_POS_MAX] = { 0, };
+	double text_subtitle_box_height[SCREEN_POS_MAX] = { 0, };
 	double video_x_offset[SCREEN_POS_MAX] = { 0, };
 	double video_y_offset[SCREEN_POS_MAX] = { 0, };
 	double bitmap_subtitle_x_offset[SCREEN_POS_MAX] = { 0, };
@@ -2042,12 +2077,17 @@ void Vid_main(void)
 		for(uint32_t i = 0; i < SCREEN_POS_MAX; i++)
 		{
 			//Use of vid_player.video_zoom is intended.
-			bitmap_subtitle_width[i] = vid_player.subtitle_data[subtitle_index].bitmap_width * vid_player.video_zoom[screen_pos_to_eye[i]];
-			bitmap_subtitle_height[i] = vid_player.subtitle_data[subtitle_index].bitmap_height * vid_player.video_zoom[screen_pos_to_eye[i]];
-			bitmap_subtitle_x_offset[i] = (vid_player.subtitle_data[subtitle_index].bitmap_x * vid_player.video_zoom[screen_pos_to_eye[i]]) + vid_player.video_x_offset[screen_pos_to_eye[i]] + vid_player.subtitle_x_offset;
-			bitmap_subtitle_y_offset[i] = (vid_player.subtitle_data[subtitle_index].bitmap_y * vid_player.video_zoom[screen_pos_to_eye[i]]) + vid_player.video_y_offset[screen_pos_to_eye[i]] + vid_player.subtitle_y_offset;
+			const Media_s_data* s_data = &vid_player.subtitle_data[subtitle_index];
+			double video_zoom = vid_player.video_zoom[screen_pos_to_eye[i]];
+
+			bitmap_subtitle_width[i] = (s_data->bitmap_width * video_zoom);
+			bitmap_subtitle_height[i] = (s_data->bitmap_height * video_zoom);
+			bitmap_subtitle_x_offset[i] = ((s_data->bitmap_x * video_zoom) + vid_player.video_x_offset[screen_pos_to_eye[i]] + vid_player.subtitle_bitmap_x_offset);
+			bitmap_subtitle_y_offset[i] = ((s_data->bitmap_y * video_zoom) + vid_player.video_y_offset[screen_pos_to_eye[i]] + vid_player.subtitle_bitmap_y_offset);
+			text_subtitle_box_width[i] = (vid_player.num_of_video_tracks > 0 ? image_width[screen_pos_to_eye[i]] : 400);
+			text_subtitle_box_height[i] = (vid_player.num_of_video_tracks > 0 ? image_height[screen_pos_to_eye[i]] : 240);
 			text_subtitle_x_offset[i] = vid_player.subtitle_x_offset;
-			text_subtitle_y_offset[i] = 195 + vid_player.subtitle_y_offset;
+			text_subtitle_y_offset[i] = vid_player.subtitle_y_offset;
 		}
 	}
 
@@ -2123,10 +2163,11 @@ void Vid_main(void)
 
 			if(vid_player.state != PLAYER_STATE_IDLE)
 			{
+				Vid_screen_pos screen = SCREEN_POS_TOP_LEFT;
+
 				//Draw videos.
 				if(Util_sync_lock(&vid_player.texture_init_free_lock, 0) == DEF_SUCCESS)
 				{
-					Vid_screen_pos screen = SCREEN_POS_TOP_LEFT;
 					Vid_eye eye = screen_pos_to_eye[screen];
 					Vid_eye eye_crop = screen_pos_to_crop[screen];
 
@@ -2141,15 +2182,16 @@ void Vid_main(void)
 					if(Util_sync_lock(&vid_player.texture_init_free_lock, 0) == DEF_SUCCESS)
 					{
 						if(vid_player.subtitle_image[subtitle_index].subtex)
-							Draw_texture(&vid_player.subtitle_image[subtitle_index], DEF_DRAW_NO_COLOR, bitmap_subtitle_x_offset[SCREEN_POS_TOP_LEFT], bitmap_subtitle_y_offset[SCREEN_POS_TOP_LEFT], bitmap_subtitle_width[SCREEN_POS_TOP_LEFT], bitmap_subtitle_height[SCREEN_POS_TOP_LEFT]);
+							Draw_texture(&vid_player.subtitle_image[subtitle_index], DEF_DRAW_NO_COLOR, bitmap_subtitle_x_offset[screen], bitmap_subtitle_y_offset[screen], bitmap_subtitle_width[screen], bitmap_subtitle_height[screen]);
 
 						Util_sync_unlock(&vid_player.texture_init_free_lock);
 					}
 
 					if(vid_player.subtitle_data[subtitle_index].text)
 					{
-						Draw_with_background_c(vid_player.subtitle_data[subtitle_index].text, text_subtitle_x_offset[SCREEN_POS_TOP_LEFT], text_subtitle_y_offset[SCREEN_POS_TOP_LEFT],
-						text_subtitle_size, DEF_DRAW_WHITE, DRAW_X_ALIGN_CENTER, DRAW_Y_ALIGN_CENTER, 400, 40, DRAW_BACKGROUND_UNDER_TEXT, &background, MSG_BACKGROUND_COLOR);
+						Draw_with_background_c(vid_player.subtitle_data[subtitle_index].text, text_subtitle_x_offset[screen], text_subtitle_y_offset[screen],
+						text_subtitle_size, DEF_DRAW_WHITE, DRAW_X_ALIGN_CENTER, DRAW_Y_ALIGN_BOTTOM, text_subtitle_box_width[screen],
+						text_subtitle_box_height[screen], DRAW_BACKGROUND_UNDER_TEXT, &background, MSG_BACKGROUND_COLOR);
 					}
 				}
 			}
@@ -2258,10 +2300,11 @@ void Vid_main(void)
 
 				if(vid_player.state != PLAYER_STATE_IDLE)
 				{
+					Vid_screen_pos screen = SCREEN_POS_TOP_RIGHT;
+
 					//Draw 3D videos (right eye).
 					if(Util_sync_lock(&vid_player.texture_init_free_lock, 0) == DEF_SUCCESS)
 					{
-						Vid_screen_pos screen = SCREEN_POS_TOP_RIGHT;
 						Vid_eye eye = screen_pos_to_eye[screen];
 						Vid_eye eye_crop = screen_pos_to_crop[screen];
 
@@ -2276,15 +2319,16 @@ void Vid_main(void)
 						if(Util_sync_lock(&vid_player.texture_init_free_lock, 0) == DEF_SUCCESS)
 						{
 							if(vid_player.subtitle_image[subtitle_index].subtex)
-								Draw_texture(&vid_player.subtitle_image[subtitle_index], DEF_DRAW_NO_COLOR, bitmap_subtitle_x_offset[SCREEN_POS_TOP_RIGHT], bitmap_subtitle_y_offset[SCREEN_POS_TOP_RIGHT], bitmap_subtitle_width[SCREEN_POS_TOP_RIGHT], bitmap_subtitle_height[SCREEN_POS_TOP_RIGHT]);
+								Draw_texture(&vid_player.subtitle_image[subtitle_index], DEF_DRAW_NO_COLOR, bitmap_subtitle_x_offset[screen], bitmap_subtitle_y_offset[screen], bitmap_subtitle_width[screen], bitmap_subtitle_height[screen]);
 
 							Util_sync_unlock(&vid_player.texture_init_free_lock);
 						}
 
 						if(vid_player.subtitle_data[subtitle_index].text)
 						{
-							Draw_with_background_c(vid_player.subtitle_data[subtitle_index].text, text_subtitle_x_offset[SCREEN_POS_TOP_RIGHT], text_subtitle_y_offset[SCREEN_POS_TOP_RIGHT],
-							text_subtitle_size, DEF_DRAW_WHITE, DRAW_X_ALIGN_CENTER, DRAW_Y_ALIGN_CENTER, 400, 40, DRAW_BACKGROUND_UNDER_TEXT, &background, MSG_BACKGROUND_COLOR);
+							Draw_with_background_c(vid_player.subtitle_data[subtitle_index].text, text_subtitle_x_offset[screen], text_subtitle_y_offset[screen],
+							text_subtitle_size, DEF_DRAW_WHITE, DRAW_X_ALIGN_CENTER, DRAW_Y_ALIGN_BOTTOM, text_subtitle_box_width[screen],
+							text_subtitle_box_height[screen], DRAW_BACKGROUND_UNDER_TEXT, &background, MSG_BACKGROUND_COLOR);
 						}
 					}
 				}
@@ -2404,12 +2448,13 @@ void Vid_main(void)
 
 				if(vid_player.state != PLAYER_STATE_IDLE)
 				{
+					Vid_screen_pos screen = SCREEN_POS_BOTTOM;
+
 					//Draw videos.
 					if(Util_sync_lock(&vid_player.texture_init_free_lock, 0) == DEF_SUCCESS)
 					{
-						Vid_screen_pos screen = SCREEN_POS_BOTTOM;
-						Vid_eye eye = screen_pos_to_eye[screen];
 						Vid_eye eye_crop = screen_pos_to_crop[screen];
+						Vid_eye eye = screen_pos_to_eye[screen];
 
 						Draw_large_texture_with_crop(&vid_player.large_image[image_index[eye]][eye], DEF_DRAW_NO_COLOR, video_x_offset[screen], video_y_offset[screen],
 						image_width[eye], image_height[eye], image_crop_x_start[eye_crop], image_crop_x_end[eye_crop], image_crop_y_start[eye_crop], image_crop_y_end[eye_crop]);
@@ -2422,15 +2467,16 @@ void Vid_main(void)
 						if(Util_sync_lock(&vid_player.texture_init_free_lock, 0) == DEF_SUCCESS)
 						{
 							if(vid_player.subtitle_image[subtitle_index].subtex)
-								Draw_texture(&vid_player.subtitle_image[subtitle_index], DEF_DRAW_NO_COLOR, bitmap_subtitle_x_offset[SCREEN_POS_BOTTOM], bitmap_subtitle_y_offset[SCREEN_POS_BOTTOM], bitmap_subtitle_width[SCREEN_POS_BOTTOM], bitmap_subtitle_height[SCREEN_POS_BOTTOM]);
+								Draw_texture(&vid_player.subtitle_image[subtitle_index], DEF_DRAW_NO_COLOR, bitmap_subtitle_x_offset[screen], bitmap_subtitle_y_offset[screen], bitmap_subtitle_width[screen], bitmap_subtitle_height[screen]);
 
 							Util_sync_unlock(&vid_player.texture_init_free_lock);
 						}
 
 						if(vid_player.subtitle_data[subtitle_index].text)
 						{
-							Draw_with_background_c(vid_player.subtitle_data[subtitle_index].text, text_subtitle_x_offset[SCREEN_POS_BOTTOM], text_subtitle_y_offset[SCREEN_POS_BOTTOM],
-							text_subtitle_size, DEF_DRAW_WHITE, DRAW_X_ALIGN_CENTER, DRAW_Y_ALIGN_CENTER, 400, 40, DRAW_BACKGROUND_UNDER_TEXT, &background, MSG_BACKGROUND_COLOR);
+							Draw_with_background_c(vid_player.subtitle_data[subtitle_index].text, text_subtitle_x_offset[screen], text_subtitle_y_offset[screen],
+							text_subtitle_size, DEF_DRAW_WHITE, DRAW_X_ALIGN_CENTER, DRAW_Y_ALIGN_BOTTOM, text_subtitle_box_width[screen],
+							text_subtitle_box_height[screen], DRAW_BACKGROUND_UNDER_TEXT, &background, MSG_BACKGROUND_COLOR);
 						}
 					}
 				}
@@ -3374,8 +3420,19 @@ static void Vid_fit_to_screen(uint16_t screen_width, uint16_t screen_height, Vid
 		vid_player.video_y_offset[eye_index] += (TOP_SCREEN_HEIGHT - screen_height);
 	}
 
-	vid_player.subtitle_x_offset = 0;
-	vid_player.subtitle_y_offset = 0;
+	//Subtitle uses EYE_LEFT as a reference point.
+	if(vid_player.num_of_video_tracks > 0)
+	{
+		vid_player.subtitle_x_offset = vid_player.video_x_offset[EYE_LEFT];
+		vid_player.subtitle_y_offset = vid_player.video_y_offset[EYE_LEFT];
+	}
+	else
+	{
+		vid_player.subtitle_x_offset = 0;
+		vid_player.subtitle_y_offset = 0;
+	}
+	vid_player.subtitle_bitmap_x_offset = 0;
+	vid_player.subtitle_bitmap_y_offset = 0;
 	vid_player.subtitle_zoom = 1;
 }
 
@@ -3789,6 +3846,8 @@ static void Vid_log_media_info(void)
 	DEF_LOG_UINT(vid_player.num_of_subtitle_tracks);
 	DEF_LOG_DOUBLE(vid_player.subtitle_x_offset);
 	DEF_LOG_DOUBLE(vid_player.subtitle_y_offset);
+	DEF_LOG_DOUBLE(vid_player.subtitle_bitmap_x_offset);
+	DEF_LOG_DOUBLE(vid_player.subtitle_bitmap_y_offset);
 	DEF_LOG_DOUBLE(vid_player.subtitle_zoom);
 	for(uint8_t i = 0; i < Util_min(vid_player.num_of_subtitle_tracks, DEF_DECODER_MAX_SUBTITLE_TRACKS); i++)
 	{
@@ -4028,6 +4087,8 @@ static void Vid_init_subtitle_data(void)
 	vid_player.subtitle_index = 0;
 	vid_player.subtitle_x_offset = 0;
 	vid_player.subtitle_y_offset = 0;
+	vid_player.subtitle_bitmap_x_offset = 0;
+	vid_player.subtitle_bitmap_y_offset = 0;
 	vid_player.subtitle_zoom = 1;
 
 	for(uint8_t i = 0; i < DEF_DECODER_MAX_SUBTITLE_TRACKS; i++)
@@ -4416,6 +4477,8 @@ void Vid_init_thread(void* arg)
 	Util_watch_add(WATCH_HANDLE_VIDEO_PLAYER, &vid_player.ui_y_offset_min, sizeof(vid_player.ui_y_offset_min));
 	Util_watch_add(WATCH_HANDLE_VIDEO_PLAYER, &vid_player.subtitle_x_offset, sizeof(vid_player.subtitle_x_offset));
 	Util_watch_add(WATCH_HANDLE_VIDEO_PLAYER, &vid_player.subtitle_y_offset, sizeof(vid_player.subtitle_y_offset));
+	Util_watch_add(WATCH_HANDLE_VIDEO_PLAYER, &vid_player.subtitle_bitmap_x_offset, sizeof(vid_player.subtitle_bitmap_x_offset));
+	Util_watch_add(WATCH_HANDLE_VIDEO_PLAYER, &vid_player.subtitle_bitmap_y_offset, sizeof(vid_player.subtitle_bitmap_y_offset));
 	Util_watch_add(WATCH_HANDLE_VIDEO_PLAYER, &vid_player.subtitle_zoom, sizeof(vid_player.subtitle_zoom));
 	Util_watch_add(WATCH_HANDLE_VIDEO_PLAYER, &vid_player.buffer_progress, sizeof(vid_player.buffer_progress));
 	Util_watch_add(WATCH_HANDLE_VIDEO_PLAYER, &vid_player.selected_audio_track_cache, sizeof(vid_player.selected_audio_track_cache));
@@ -4580,6 +4643,8 @@ void Vid_exit_thread(void* arg)
 	Util_watch_remove(WATCH_HANDLE_VIDEO_PLAYER, &vid_player.ui_y_offset_min);
 	Util_watch_remove(WATCH_HANDLE_VIDEO_PLAYER, &vid_player.subtitle_x_offset);
 	Util_watch_remove(WATCH_HANDLE_VIDEO_PLAYER, &vid_player.subtitle_y_offset);
+	Util_watch_remove(WATCH_HANDLE_VIDEO_PLAYER, &vid_player.subtitle_bitmap_x_offset);
+	Util_watch_remove(WATCH_HANDLE_VIDEO_PLAYER, &vid_player.subtitle_bitmap_y_offset);
 	Util_watch_remove(WATCH_HANDLE_VIDEO_PLAYER, &vid_player.subtitle_zoom);
 	Util_watch_remove(WATCH_HANDLE_VIDEO_PLAYER, &vid_player.buffer_progress);
 	Util_watch_remove(WATCH_HANDLE_VIDEO_PLAYER, &vid_player.selected_audio_track_cache);

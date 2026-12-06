@@ -5416,6 +5416,7 @@ void Vid_decode_thread(void* arg)
 							Str_data temp = { 0, };
 
 							//Create a message.
+							memset(file_data, 0x00, sizeof(Vid_file));
 							file_data->index = vid_player.file.index;
 
 							if(Util_expl_query_file_name(file_data->index, &temp) == DEF_SUCCESS)
@@ -6880,6 +6881,7 @@ static void Vid_expl_callback(Str_data* file, Str_data* dir)
 	//Create a message.
 	if(file_data)
 	{
+		memset(file_data, 0x00, sizeof(Vid_file));
 		file_data->index = Util_expl_query_current_file_index();
 		if(Util_str_has_data(file))
 			snprintf(file_data->name, sizeof(file_data->name), "%s", file->buffer);

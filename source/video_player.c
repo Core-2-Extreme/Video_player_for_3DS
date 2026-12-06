@@ -6272,8 +6272,6 @@ void Vid_convert_thread(void* arg)
 		uint16_t num_of_cached_raw_images = 0;
 		uint32_t audio_buffer_ms = 0;
 		uint64_t timeout_us = DEF_THREAD_ACTIVE_SLEEP_TIME;
-		double drop_threshold = 0;
-		double force_drop_threshold = 0;
 		Vid_command event = NONE_REQUEST;
 
 		if(vid_player.state == PLAYER_STATE_IDLE)
@@ -6379,14 +6377,13 @@ void Vid_convert_thread(void* arg)
 		if(vid_player.video_frametime[packet_index] != 0)
 		{
 			uint64_t current_ts = osGetTime();
+			//Calc video frame drop threshold.
+			double drop_threshold = DROP_THRESHOLD(vid_player.video_frametime[packet_index]);
+			double force_drop_threshold = FORCE_DROP_THRESHOLD(vid_player.video_frametime[packet_index]);
 
 			if(vid_player.num_of_audio_tracks > 0)
 			{
 				double video_delay = 0;
-
-				//Calc video frame drop threshold.
-				drop_threshold = DROP_THRESHOLD(vid_player.video_frametime[packet_index]);
-				force_drop_threshold = FORCE_DROP_THRESHOLD(vid_player.video_frametime[packet_index]);
 
 				Util_sync_lock(&vid_player.delay_update_lock, UINT64_MAX);
 				Vid_update_video_delay(packet_index);

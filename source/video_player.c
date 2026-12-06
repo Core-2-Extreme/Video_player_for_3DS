@@ -5391,29 +5391,26 @@ void Vid_decode_thread(void* arg)
 					{
 						Vid_file* file_data = (Vid_file*)malloc(sizeof(Vid_file));
 
-						if(vid_player.playback_mode == PLAYBACK_IN_ORDER || vid_player.playback_mode == PLAYBACK_RANDOM)
-						{
-							for(uint32_t i = 0; i < (vid_player.playback_mode == PLAYBACK_RANDOM ? Util_expl_query_num_of_file() + 256 : Util_expl_query_num_of_file()); i++)
-							{
-								if(vid_player.file.index + 1 >= Util_expl_query_num_of_file())
-									vid_player.file.index = 0;
-								else
-									vid_player.file.index++;
-
-								if(Util_expl_query_type(vid_player.file.index) & FILE_TYPE_FILE)
-								{
-									srand(time(NULL) + i);
-									if(vid_player.playback_mode == PLAYBACK_IN_ORDER)
-										break;
-									else if(rand() % 5 == 1)//1 in 5
-										break;
-								}
-							}
-						}
-
 						if(file_data)
 						{
 							Str_data temp = { 0, };
+
+							srand(time(NULL));
+							for(uint32_t i = 0; i < Util_expl_query_num_of_file(); i++)
+							{
+								if(vid_player.playback_mode == PLAYBACK_RANDOM)
+									vid_player.file.index = (rand() % Util_expl_query_num_of_file());
+								else
+								{
+									if((vid_player.file.index + 1) >= Util_expl_query_num_of_file())
+										vid_player.file.index = 0;
+									else
+										vid_player.file.index++;
+								}
+
+								if(Util_expl_query_type(vid_player.file.index) & FILE_TYPE_FILE)
+									break;
+							}
 
 							//Create a message.
 							memset(file_data, 0x00, sizeof(Vid_file));

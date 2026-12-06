@@ -901,7 +901,7 @@ void Vid_hid(const Hid_info* key)
 				if(HID_SCROLL_MODE_SEL(*key))
 					vid_player.is_scroll_mode = true;
 			}
-			if(vid_player.menu_mode == MENU_SETTINGS_1)
+			else if(vid_player.menu_mode == MENU_SETTINGS_1)
 			{
 				if(HID_OPEN_SETTING_0_SEL(*key))
 					vid_player.menu_button[MENU_SETTINGS_0].selected = true;

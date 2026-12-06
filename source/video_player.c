@@ -3355,16 +3355,21 @@ static void Vid_draw_init_exit_message(void)
 
 static void Vid_fit_to_screen(uint16_t screen_width, uint16_t screen_height, Vid_eye eye_index)
 {
-	if(vid_player.video_info[eye_index].width != 0 && vid_player.video_info[eye_index].height != 0 && vid_player.video_info[eye_index].sar_width != 0 && vid_player.video_info[eye_index].sar_height != 0)
-	{
-		//Fit to screen size.
-		if((((double)vid_player.video_info[eye_index].width * (vid_player.correct_aspect_ratio ? vid_player.video_info[eye_index].sar_width : 1)) / screen_width) >= (((double)vid_player.video_info[eye_index].height * (vid_player.correct_aspect_ratio ? vid_player.video_info[eye_index].sar_height : 1)) / screen_height))
-			vid_player.video_zoom[eye_index] = (1.0 / (((double)vid_player.video_info[eye_index].width * (vid_player.correct_aspect_ratio ? vid_player.video_info[eye_index].sar_width : 1)) / screen_width));
-		else
-			vid_player.video_zoom[eye_index] = (1.0 / (((double)vid_player.video_info[eye_index].height * (vid_player.correct_aspect_ratio ? vid_player.video_info[eye_index].sar_height : 1)) / screen_height));
+	const Media_v_info* v_info = &vid_player.video_info[eye_index];
 
-		vid_player.video_x_offset[eye_index] = (screen_width - (vid_player.video_info[eye_index].width * vid_player.video_zoom[eye_index] * (vid_player.correct_aspect_ratio ? vid_player.video_info[eye_index].sar_width : 1))) / 2;
-		vid_player.video_y_offset[eye_index] = (screen_height - (vid_player.video_info[eye_index].height * vid_player.video_zoom[eye_index] * (vid_player.correct_aspect_ratio ? vid_player.video_info[eye_index].sar_height : 1))) / 2;
+	if(v_info->width != 0 && v_info->height != 0 && v_info->sar_width != 0 && v_info->sar_height != 0)
+	{
+		double width_factor = (vid_player.correct_aspect_ratio ? v_info->sar_width : 1);
+		double height_factor = (vid_player.correct_aspect_ratio ? v_info->sar_height : 1);
+
+		//Fit to screen size.
+		if((((double)v_info->width * width_factor) / screen_width) >= (((double)v_info->height * height_factor) / screen_height))
+			vid_player.video_zoom[eye_index] = (1.0 / (((double)v_info->width * width_factor) / screen_width));
+		else
+			vid_player.video_zoom[eye_index] = (1.0 / (((double)v_info->height * height_factor) / screen_height));
+
+		vid_player.video_x_offset[eye_index] = ((screen_width - (v_info->width * vid_player.video_zoom[eye_index] * width_factor)) / 2);
+		vid_player.video_y_offset[eye_index] = ((screen_height - (v_info->height * vid_player.video_zoom[eye_index] * height_factor)) / 2);
 		vid_player.video_x_offset[eye_index] += (TOP_SCREEN_WIDTH - screen_width);
 		vid_player.video_y_offset[eye_index] += (TOP_SCREEN_HEIGHT - screen_height);
 	}
@@ -3376,10 +3381,15 @@ static void Vid_fit_to_screen(uint16_t screen_width, uint16_t screen_height, Vid
 
 static void Vid_change_video_size(double change_px, Vid_eye eye_index)
 {
-	double current_width = (double)vid_player.video_info[eye_index].width * (vid_player.correct_aspect_ratio ? vid_player.video_info[eye_index].sar_width : 1) * vid_player.video_zoom[eye_index];
+	const Media_v_info* v_info = &vid_player.video_info[eye_index];
 
-	if(vid_player.video_info[eye_index].width != 0 && vid_player.video_info[eye_index].height != 0 && vid_player.video_info[eye_index].sar_width != 0 && vid_player.video_info[eye_index].sar_height != 0)
-		vid_player.video_zoom[eye_index] = (1.0 / ((double)vid_player.video_info[eye_index].width * (vid_player.correct_aspect_ratio ? vid_player.video_info[eye_index].sar_width : 1) / (current_width + change_px)));
+	if(v_info->width != 0 && v_info->height != 0 && v_info->sar_width != 0 && v_info->sar_height != 0)
+	{
+		double width_factor = (vid_player.correct_aspect_ratio ? v_info->sar_width : 1);
+		double current_width = ((double)v_info->width * width_factor * vid_player.video_zoom[eye_index]);
+
+		vid_player.video_zoom[eye_index] = (1.0 / ((double)v_info->width * width_factor / (current_width + change_px)));
+	}
 }
 
 static void Vid_enter_full_screen(uint32_t bottom_screen_timeout)

@@ -3878,14 +3878,14 @@ static void Vid_init_variable(void)
 
 static void Vid_init_settings(void)
 {
-	vid_player.remember_video_pos = false;
+	vid_player.remember_video_pos = true;
 	vid_player.use_linear_texture_filter = true;
 	vid_player.correct_aspect_ratio = true;
 	vid_player.allow_skip_frames = false;
 	vid_player.allow_skip_key_frames = false;
 	vid_player.playback_mode = PLAYBACK_NO_REPEAT;
-	vid_player.move_content_mode = MOVE_BOTH;
-	vid_player.seek_duration = 5;
+	vid_player.move_content_mode = MOVE_DISABLE;
+	vid_player.seek_duration = 10;
 	vid_player.restart_playback_threshold = 48;
 	vid_player.volume = 100;
 

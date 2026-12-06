@@ -6657,7 +6657,12 @@ void Vid_convert_thread(void* arg)
 							DEF_LOG_RESULT(Draw_large_texture_set_data, false, result);
 					}
 					else
-						DEF_LOG_RESULT(Util_converter_convert_color, false, result);
+					{
+						if(vid_player.sub_state & PLAYER_SUB_STATE_HW_CONVERSION)
+							DEF_LOG_RESULT(Util_converter_y2r_yuv420p_to_rgb565le, false, result);
+						else
+							DEF_LOG_RESULT(Util_converter_convert_color, false, result);
+					}
 				}
 				else
 				{

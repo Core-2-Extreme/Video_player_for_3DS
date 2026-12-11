@@ -5395,21 +5395,24 @@ void Vid_decode_thread(void* arg)
 						{
 							Str_data temp = { 0, };
 
-							srand(time(NULL));
-							for(uint32_t i = 0; i < Util_expl_query_num_of_file(); i++)
+							if(vid_player.playback_mode != PLAYBACK_REPEAT)
 							{
-								if(vid_player.playback_mode == PLAYBACK_RANDOM)
-									vid_player.file.index = (rand() % Util_expl_query_num_of_file());
-								else
+								srand(time(NULL));
+								for(uint32_t i = 0; i < Util_expl_query_num_of_file(); i++)
 								{
-									if((vid_player.file.index + 1) >= Util_expl_query_num_of_file())
-										vid_player.file.index = 0;
+									if(vid_player.playback_mode == PLAYBACK_RANDOM)
+										vid_player.file.index = (rand() % Util_expl_query_num_of_file());
 									else
-										vid_player.file.index++;
-								}
+									{
+										if((vid_player.file.index + 1) >= Util_expl_query_num_of_file())
+											vid_player.file.index = 0;
+										else
+											vid_player.file.index++;
+									}
 
-								if(Util_expl_query_type(vid_player.file.index) & FILE_TYPE_FILE)
-									break;
+									if(Util_expl_query_type(vid_player.file.index) & FILE_TYPE_FILE)
+										break;
+								}
 							}
 
 							//Create a message.

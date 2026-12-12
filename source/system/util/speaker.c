@@ -85,8 +85,8 @@ uint32_t Util_speaker_set_audio_info(uint8_t play_ch, uint8_t music_ch, uint32_t
 	ndspChnSetRate(play_ch, sample_rate);
 	for(uint32_t i = 0; i < DEF_SPEAKER_MAX_BUFFERS; i++)
 	{
-		free(util_ndsp_buffer[play_ch][i].data_vaddr);
-		util_ndsp_buffer[play_ch][i].data_vaddr = NULL;
+		free(util_ndsp_buffer[play_ch][i].data_pcm16);
+		util_ndsp_buffer[play_ch][i].data_pcm16 = NULL;
 	}
 	memset(util_ndsp_buffer[play_ch], 0x00, sizeof(util_ndsp_buffer[play_ch]));
 
@@ -118,8 +118,8 @@ uint32_t Util_speaker_add_buffer(uint8_t play_ch, const uint8_t* buffer, uint32_
 		if(util_ndsp_buffer[play_ch][i].status == NDSP_WBUF_FREE || util_ndsp_buffer[play_ch][i].status == NDSP_WBUF_DONE)
 		{
 			//Free unused data if exist.
-			free(util_ndsp_buffer[play_ch][i].data_vaddr);
-			util_ndsp_buffer[play_ch][i].data_vaddr = NULL;
+			free(util_ndsp_buffer[play_ch][i].data_pcm16);
+			util_ndsp_buffer[play_ch][i].data_pcm16 = NULL;
 
 			if(free_queue == UINT32_MAX)
 				free_queue = i;
@@ -132,11 +132,11 @@ uint32_t Util_speaker_add_buffer(uint8_t play_ch, const uint8_t* buffer, uint32_
 		goto try_again;
 	}
 
-	util_ndsp_buffer[play_ch][free_queue].data_vaddr = (uint8_t*)linearAlloc(size);
-	if(!util_ndsp_buffer[play_ch][free_queue].data_vaddr)
+	util_ndsp_buffer[play_ch][free_queue].data_pcm16 = (int16_t*)linearAlloc(size);
+	if(!util_ndsp_buffer[play_ch][free_queue].data_pcm16)
 		goto out_of_linear_memory;
 
-	memcpy(util_ndsp_buffer[play_ch][free_queue].data_vaddr, buffer, size);
+	memcpy(util_ndsp_buffer[play_ch][free_queue].data_pcm16, buffer, size);
 
 	util_ndsp_buffer[play_ch][free_queue].nsamples = size / (2 * util_speaker_music_ch[play_ch]);
 	ndspChnWaveBufAdd(play_ch, &util_ndsp_buffer[play_ch][free_queue]);
@@ -208,8 +208,8 @@ void Util_speaker_clear_buffer(uint8_t play_ch)
 	ndspChnWaveBufClear(play_ch);
 	for(uint32_t i = 0; i < DEF_SPEAKER_MAX_BUFFERS; i++)
 	{
-		free(util_ndsp_buffer[play_ch][i].data_vaddr);
-		util_ndsp_buffer[play_ch][i].data_vaddr = NULL;
+		free(util_ndsp_buffer[play_ch][i].data_pcm16);
+		util_ndsp_buffer[play_ch][i].data_pcm16 = NULL;
 	}
 }
 

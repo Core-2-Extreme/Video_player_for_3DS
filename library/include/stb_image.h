@@ -126,6 +126,7 @@ RECENT REVISION HISTORY:
   of the credits.
 */
 
+//Start of 3ds branch modification.
 #if __GNUC__
 //We don't want to see warnings in 3rd party headers.
 #pragma GCC diagnostic push
@@ -135,6 +136,7 @@ RECENT REVISION HISTORY:
 #pragma GCC diagnostic ignored "-Walloc-zero"
 #pragma GCC diagnostic ignored "-Wstack-usage="
 #endif //__GNUC__
+//End of 3ds branch modification.
 
 #ifndef STBI_INCLUDE_STB_IMAGE_H
 #define STBI_INCLUDE_STB_IMAGE_H
@@ -7769,11 +7771,13 @@ STBIDEF int stbi_is_16_bit_from_callbacks(stbi_io_callbacks const *c, void *user
    return stbi__is_16_main(&s);
 }
 
+#endif // STB_IMAGE_IMPLEMENTATION
+
+//Start of 3ds branch modification.
 #if __GNUC__
 #pragma GCC diagnostic pop
 #endif //__GNUC__
-
-#endif // STB_IMAGE_IMPLEMENTATION
+//End of 3ds branch modification.
 
 /*
    revision history:

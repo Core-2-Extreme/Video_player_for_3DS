@@ -19,10 +19,11 @@
 #include "libavutil/version.h"
 #include "libswresample/version.h"
 #include "libswscale/version.h"
-#include "mbedtls/base64.h"
-#include "mbedtls/version.h"
 #include "nghttp2/nghttp2ver.h"
-#include "tf-psa-crypto/version.h"
+#include "openssl/bio.h"
+#include "openssl/buffer.h"
+#include "openssl/evp.h"
+#include "openssl/opensslv.h"
 #include "3ds.h"
 #include "x264_config.h"
 #include "zlib.h"
@@ -44,7 +45,8 @@
 #define GET_STRING(a)				GET_STRING_INTERNAL(a)
 
 //Typedefs.
-//N/A.
+//Declared in "openssl/include/crypto/rand_pool.h".
+typedef struct RAND_POOL RAND_POOL;
 
 //Prototypes.
 extern void memcpy_asm(uint8_t*, uint8_t*, uint32_t);
@@ -60,6 +62,11 @@ extern void* __real_linearRealloc(void* mem, size_t size);
 extern size_t __real_linearGetSize(void* mem);
 extern void __real_linearFree(void* mem);
 extern uint32_t __real_linearSpaceFree(void);
+//Declared in "openssl/include/crypto/rand_pool.h".
+extern size_t __real_ossl_pool_acquire_entropy(RAND_POOL* pool);
+extern unsigned char* ossl_rand_pool_add_begin(RAND_POOL* pool, size_t len);
+extern int ossl_rand_pool_add_end(RAND_POOL* pool, size_t len, size_t entropy);
+extern size_t ossl_rand_pool_entropy_available(RAND_POOL* pool);
 static inline bool Util_is_heap_low(void);
 static void* Util_realloc_heap_to_linear(void* ptr, size_t size);
 static void* Util_realloc_linear_to_heap(void* ptr, size_t size);
@@ -77,6 +84,7 @@ void* __wrap_linearMemAlign(size_t size, size_t alignment);
 void* __wrap_linearRealloc(void* mem, size_t size);
 size_t __wrap_linearGetSize(void* mem);
 void __wrap_linearFree(void* mem);
+size_t __wrap_ossl_pool_acquire_entropy(RAND_POOL* pool);
 uint32_t __wrap_linearSpaceFree(void);
 void Util_check_core_thread(void* arg);
 
@@ -100,21 +108,21 @@ static const Util_lib_info util_lib_info[DEF_UTIL_LIB_INFO_COUNT] =
 		//No version API, version below is based on makefile:
 		//export CITRO2D_MAJOR := 1, export CITRO2D_MINOR := 6, export CITRO2D_PATCH := 0
 		.name = "citro2d", .ver = "1.6.0",
-		.license = "zlib", .full_license_url = "https://raw.githubusercontent.com/Core-2-Extreme/citro2d_custom/7c7275903602fab9f7165e20c486040b8ec0d48c/LICENSE",
+		.license = "zlib", .full_license_url = "https://raw.githubusercontent.com/Core-2-Extreme/citro2d_custom/b65ecdb01dab02bb95a68c103f84db67e31a783d/LICENSE",
 	},
 	{
 		//No version API, version below is based on makefile:
 		//export CITRO3D_MAJOR := 1, export CITRO3D_MINOR := 7, export CITRO3D_PATCH := 1
 		.name = "citro3d", .ver = "1.7.1",
-		.license = "zlib", .full_license_url = "https://raw.githubusercontent.com/Core-2-Extreme/citro3d_custom/464b01141f7acf2ae8564a2c0a936b9c17c13219/LICENSE",
+		.license = "zlib", .full_license_url = "https://raw.githubusercontent.com/Core-2-Extreme/citro3d_custom/363e7f486401b83b0a75184c83b88d377440d846/LICENSE",
 	},
 	{
 		.name = "curl", .ver = LIBCURL_VERSION,
-		.license = "MIT-like", .full_license_url = "https://raw.githubusercontent.com/Core-2-Extreme/curl_for_3DS/555f7e95e296995fb0fd1cc227ebb45912845eb5/LICENSES/curl.txt",
+		.license = "curl", .full_license_url = "https://raw.githubusercontent.com/Core-2-Extreme/curl_for_3DS/d5c3a403762ce06330adecae6a14483357415fc8/LICENSES/curl.txt",
 	},
 	{
 		.name = "dav1d", .ver = (GET_STRING(DAV1D_API_VERSION_MAJOR) "." GET_STRING(DAV1D_API_VERSION_MINOR) "." GET_STRING(DAV1D_API_VERSION_PATCH)),
-		.license = "BSD 2-Clause", .full_license_url = "https://raw.githubusercontent.com/Core-2-Extreme/dav1d_for_3DS/c40d9602629d39ae63bedd50c31fd926fa5eb51e/COPYING",
+		.license = "BSD 2-Clause", .full_license_url = "https://raw.githubusercontent.com/Core-2-Extreme/dav1d_for_3DS/3a3514edf8097946faf1d08584a53ca79bc16b5b/COPYING",
 	},
 	{
 		//No version API, version below is based on latest tag "v1.1.0".
@@ -124,64 +132,58 @@ static const Util_lib_info util_lib_info[DEF_UTIL_LIB_INFO_COUNT] =
 	{
 		//No version API, version below is based on commit message "lame: add vanilla lame v3.99.5".
 		.name = "LAME", .ver = "3.99.5",
-		.license = "LGPLv2", .full_license_url = "https://raw.githubusercontent.com/Core-2-Extreme/libmp3lame_for_3DS/f416c19b3140a8610507ebb60ac7cd06e94472b8/COPYING",
+		.license = "LGPLv2 or later", .full_license_url = "https://raw.githubusercontent.com/Core-2-Extreme/libmp3lame_for_3DS/f416c19b3140a8610507ebb60ac7cd06e94472b8/COPYING",
 	},
 	{
 		.name = "libavcodec", .ver = GET_STRING(LIBAVCODEC_VERSION),
-		.license = "GPLv3", .full_license_url = "https://raw.githubusercontent.com/Core-2-Extreme/FFmpeg_for_3DS/dab24a843203b2b191f40e39907fb146f688ec5c/COPYING.GPLv3",
+		.license = "GPLv3 or later", .full_license_url = "https://raw.githubusercontent.com/Core-2-Extreme/FFmpeg_for_3DS/8eb7f1d08ef8502e87c9a561ab6a26c564319be5/COPYING.GPLv3",
 	},
 	{
 		.name = "libavformat", .ver = GET_STRING(LIBAVFORMAT_VERSION),
-		.license = "GPLv3", .full_license_url = "https://raw.githubusercontent.com/Core-2-Extreme/FFmpeg_for_3DS/dab24a843203b2b191f40e39907fb146f688ec5c/COPYING.GPLv3",
+		.license = "GPLv3 or later", .full_license_url = "https://raw.githubusercontent.com/Core-2-Extreme/FFmpeg_for_3DS/8eb7f1d08ef8502e87c9a561ab6a26c564319be5/COPYING.GPLv3",
 	},
 	{
 		.name = "libavutil", .ver = GET_STRING(LIBAVUTIL_VERSION),
-		.license = "GPLv3", .full_license_url = "https://raw.githubusercontent.com/Core-2-Extreme/FFmpeg_for_3DS/dab24a843203b2b191f40e39907fb146f688ec5c/COPYING.GPLv3",
+		.license = "GPLv3 or later", .full_license_url = "https://raw.githubusercontent.com/Core-2-Extreme/FFmpeg_for_3DS/8eb7f1d08ef8502e87c9a561ab6a26c564319be5/COPYING.GPLv3",
 	},
 	{
-		//No version API, version below is based on documentation (https://libctru.devkitpro.org/,
-		//https://web.archive.org/web/20260712052612/https://libctru.devkitpro.org/)
-		//"<div id="projectname">libctru<span id="projectnumber">&#160;v2.7.0</span>".
-		.name = "libctru", .ver = "2.7.0",
-		.license = "zlib", .full_license_url = "https://raw.githubusercontent.com/Core-2-Extreme/libctru_custom/7e3e1c1be4217093db1baca96d6dcf0db23588f4/README.md",
+		//No version API, version below is based on latest tag "v2.7.1".
+		.name = "libctru", .ver = "2.7.1",
+		.license = "zlib", .full_license_url = "https://raw.githubusercontent.com/Core-2-Extreme/libctru_custom/dc2ae00d62cf5d6f430f153779511ce1e309e89a/README.md",
 	},
 	{
 		.name = "libswresample", .ver = GET_STRING(LIBSWRESAMPLE_VERSION),
-		.license = "GPLv3", .full_license_url = "https://raw.githubusercontent.com/Core-2-Extreme/FFmpeg_for_3DS/dab24a843203b2b191f40e39907fb146f688ec5c/COPYING.GPLv3",
+		.license = "GPLv3 or later", .full_license_url = "https://raw.githubusercontent.com/Core-2-Extreme/FFmpeg_for_3DS/8eb7f1d08ef8502e87c9a561ab6a26c564319be5/COPYING.GPLv3",
 	},
 	{
 		.name = "libswscale", .ver = GET_STRING(LIBSWSCALE_VERSION),
-		.license = "GPLv3", .full_license_url = "https://raw.githubusercontent.com/Core-2-Extreme/FFmpeg_for_3DS/dab24a843203b2b191f40e39907fb146f688ec5c/COPYING.GPLv3",
-	},
-	{
-		.name = "Mbed TLS", .ver = MBEDTLS_VERSION_STRING,
-		.license = "GPLv2", .full_license_url = "https://raw.githubusercontent.com/Core-2-Extreme/mbedtls_for_3DS/ecf77d19bfc2b2630cccabb033ab7227ff6b0beb/LICENSE",
+		.license = "GPLv3 or later", .full_license_url = "https://raw.githubusercontent.com/Core-2-Extreme/FFmpeg_for_3DS/8eb7f1d08ef8502e87c9a561ab6a26c564319be5/COPYING.GPLv3",
 	},
 	{
 		.name = "nghttp2", .ver = NGHTTP2_VERSION,
 		.license = "MIT", .full_license_url = "https://raw.githubusercontent.com/Core-2-Extreme/nghttp2_for_3DS/68cb6900fde14c77f0cd7add0e094a862960eb99/COPYING",
 	},
 	{
-		.name = "TF-PSA-Crypto", .ver = TF_PSA_CRYPTO_VERSION_STRING,
-		.license = "GPLv2", .full_license_url = "https://raw.githubusercontent.com/Core-2-Extreme/TF-PSA-Crypto_for_3ds/961565a777395a8098342ab1e92ced8fb3ab5681/LICENSE",
+		.name = "OpenSSL", .ver = OPENSSL_FULL_VERSION_STR,
+		.license = "Apache 2.0", .full_license_url = "https://raw.githubusercontent.com/Core-2-Extreme/openssl_for_3DS/429f26987a8c901f443543895c6d2dce44c89f88/LICENSE.txt",
 	},
 	{
 		//No version API, version below is based on header comment "stb_image - v2.30 - public domain image loader".
 		.name = "stb image", .ver = "2.3.0",
-		.license = "Public Domain", .full_license_url = "https://raw.githubusercontent.com/Core-2-Extreme/stb_for_3DS/8c3b4f1a58aa77f9d020a3c9f53847e231e37fc5/LICENSE",
+		.license = "Public Domain", .full_license_url = "https://raw.githubusercontent.com/Core-2-Extreme/stb_for_3DS/e58c54262472570c718b1b542d08450b3dd0d7b9/LICENSE",
 	},
 	{
 		//No version API, version below is based on header comment "stb_image_write - v1.16 - public domain".
 		.name = "stb image write", .ver = "1.1.6",
-		.license = "Public Domain", .full_license_url = "https://raw.githubusercontent.com/Core-2-Extreme/stb_for_3DS/8c3b4f1a58aa77f9d020a3c9f53847e231e37fc5/LICENSE",
+		.license = "Public Domain", .full_license_url = "https://raw.githubusercontent.com/Core-2-Extreme/stb_for_3DS/e58c54262472570c718b1b542d08450b3dd0d7b9/LICENSE",
 	},
 	{
 		.name = "x264", .ver = X264_POINTVER,
-		.license = "GPLv2", .full_license_url = "https://raw.githubusercontent.com/Core-2-Extreme/x264_for_3DS/c24e06c2e184345ceb33eb20a15d1024d9fd3497/COPYING",
+		.license = "GPLv2 or later", .full_license_url = "https://raw.githubusercontent.com/Core-2-Extreme/x264_for_3DS/8b2d20a6b82d3eb8ba4cf6718d420beb485f8c11/COPYING",
 	},
 	{
 		.name = "zlib", .ver = ZLIB_VERSION,
-		.license = "zlib", .full_license_url = "https://raw.githubusercontent.com/Core-2-Extreme/zlib_for_3DS/da607da739fa6047df13e66a2af6b8bec7c2a498/LICENSE",
+		.license = "zlib", .full_license_url = "https://raw.githubusercontent.com/Core-2-Extreme/zlib_for_3DS/99623ef7097352da7993ba614161fd6a311e046e/LICENSE",
 	},
 };
 
@@ -323,15 +325,6 @@ static void* malloc_heap_only(size_t size)
 	LightLock_Unlock(&util_malloc_mutex);
 
 	return ptr;
-}
-
-int posix_memalign(void** memptr, size_t alignment, size_t size)
-{
-	*memptr = memalign(alignment, size);
-	if(!*memptr)
-		return -1;
-	else
-		return 0;
 }
 
 long sysconf(int name)
@@ -604,6 +597,29 @@ uint32_t __wrap_linearSpaceFree(void)
 	return space;
 }
 
+size_t __wrap_ossl_pool_acquire_entropy(RAND_POOL *pool)
+{
+	uint8_t size = 64;
+	uint8_t max_try = 32;
+	DEF_LOG_STRING("Called");
+	for(uint8_t i = 0; i < max_try; i++)
+	{
+		unsigned char *buffer = ossl_rand_pool_add_begin(pool, size);
+
+		if(buffer)
+		{
+			if(PS_GenerateRandomBytes(buffer, size) == DEF_SUCCESS)
+				ossl_rand_pool_add_end(pool, size, (size * 8));
+		}
+
+		DEF_LOG_INT(i);
+		if(ossl_rand_pool_entropy_available(pool) > 0)
+			break;
+	}
+
+	return __real_ossl_pool_acquire_entropy(pool);
+}
+
 static void Util_ffmpeg_log(void* ptr, int level, const char* fmt, va_list vl)
 {
 	(void)ptr;
@@ -636,6 +652,8 @@ void Util_platform_init(void* arg)
 	DEF_LOG_RESULT_SMART(result, romfsInit(), (result == DEF_SUCCESS), result);
 	DEF_LOG_RESULT_SMART(result, cfguInit(), (result == DEF_SUCCESS), result);
 	DEF_LOG_RESULT_SMART(result, amInit(), (result == DEF_SUCCESS), result);
+	DEF_LOG_RESULT_SMART(result, psInit(), (result == DEF_SUCCESS), result);
+
 	util_platform_socket_buffer = (uint32_t*)memalign_heap(0x1000, buffer_size);
 	if(util_platform_socket_buffer)
 	{
@@ -671,6 +689,7 @@ void Util_platform_exit(void* arg)
 	romfsExit();
 	cfguExit();
 	amExit();
+	psExit();
 	socExit();
 	free(util_platform_socket_buffer);
 	util_platform_socket_buffer = NULL;
@@ -1054,22 +1073,20 @@ uint32_t Util_encode_to_escape(const char* text, Str_data* escaped_text)
 
 uint32_t Util_base64_encode(const char* text, Str_data* encoded_text)
 {
-	uint32_t in_text_length = 0;
+	uint8_t null_terminator = 0x00;
+	int32_t openssl_result = 0;
+	int32_t in_text_length = 0;
 	uint32_t result = DEF_ERR_OTHER;
-	uint32_t out_text_length = 0;
-	size_t written = 0;
-	char* encoded = NULL;
+	BUF_MEM* ram = NULL;
+	BIO* encoder = NULL;
+	BIO* encoded_data = NULL;
 
 	if(!text || !encoded_text)
 		goto invalid_arg;
 
-	//Calc output size then allocate output buffer.
 	in_text_length = strlen(text);
-	out_text_length = ((((4 * in_text_length) / 3) + 3) & ~0x03);
-	out_text_length++;//+1 for NULL terminator.
-	encoded = (char*)malloc(out_text_length);
-	if(!encoded)
-		goto out_of_memory;
+	if(in_text_length == 0)
+		goto invalid_arg;
 
 	result = Util_str_init(encoded_text);
 	if(result != DEF_SUCCESS)
@@ -1078,63 +1095,93 @@ uint32_t Util_base64_encode(const char* text, Str_data* encoded_text)
 		goto api_failed;
 	}
 
-	result = mbedtls_base64_encode((unsigned char*)encoded, out_text_length, &written, (const unsigned char*)text, in_text_length);
-	if(result != 0)
+	encoder = BIO_new(BIO_f_base64());
+	if(!encoder)
 	{
-		DEF_LOG_RESULT(mbedtls_base64_encode, false, result);
-		goto mbed_tls_api_failed;
+		DEF_LOG_RESULT(BIO_new, false, 0);
+		goto openssl_api_failed;
+	}
+
+	encoded_data = BIO_new(BIO_s_mem());
+	if(!encoded_data)
+	{
+		DEF_LOG_RESULT(BIO_new, false, 0);
+		goto openssl_api_failed;
+	}
+
+	BIO_set_flags(encoder, BIO_FLAGS_BASE64_NO_NL);
+	encoder = BIO_push(encoder, encoded_data);
+
+	openssl_result = BIO_write(encoder, text, in_text_length);
+	if(openssl_result != in_text_length)
+	{
+		DEF_LOG_RESULT(BIO_write, false, openssl_result);
+		goto openssl_api_failed;
+	}
+
+	openssl_result = BIO_flush(encoder);
+	if(openssl_result != 1)
+	{
+		DEF_LOG_RESULT(BIO_flush, false, openssl_result);
+		goto openssl_api_failed;
 	}
 
 	//Add NULL terminator.
-	if(out_text_length <= written)
-		encoded[out_text_length - 1] = 0x00;
-	else
-		encoded[written] = 0x00;
+	openssl_result = BIO_write(encoded_data, &null_terminator, sizeof(null_terminator));
+	if(openssl_result != sizeof(null_terminator))
+	{
+		DEF_LOG_RESULT(BIO_puts, false, openssl_result);
+		goto openssl_api_failed;
+	}
 
-	result = Util_str_set(encoded_text, encoded);
+	openssl_result = BIO_get_mem_ptr(encoder, &ram);
+	if(openssl_result != 1)
+	{
+		DEF_LOG_RESULT(BIO_get_mem_ptr, false, openssl_result);
+		goto openssl_api_failed;
+	}
+
+	result = Util_str_set(encoded_text, ram->data);
 	if(result != DEF_SUCCESS)
 	{
 		DEF_LOG_RESULT(Util_str_set, false, result);
 		goto api_failed;
 	}
 
-	free(encoded);
-	encoded = NULL;
-
+	BIO_free_all(encoder);
 	return DEF_SUCCESS;
 
 	invalid_arg:
 	return DEF_ERR_INVALID_ARG;
 
-	out_of_memory:
-	return DEF_ERR_OUT_OF_MEMORY;
-
 	api_failed:
+	BIO_free_all(encoder);
 	Util_str_free(encoded_text);
-	free(encoded);
-	encoded = NULL;
 	return result;
 
-	mbed_tls_api_failed:
+	openssl_api_failed:
+	BIO_free_all(encoder);
 	Util_str_free(encoded_text);
-	free(encoded);
-	encoded = NULL;
-	return DEF_ERR_MBEDTLS_RETURNED_NOT_SUCCESS;
+	return DEF_ERR_OPENSSL_RETURNED_NOT_SUCCESS;
 }
 
 uint32_t Util_base64_decode(const char* encoded_text, Str_data* text)
 {
-	uint32_t in_text_length = 0;
+	int32_t openssl_result = 0;
+	int32_t in_text_length = 0;
+	int32_t out_text_length = 0;
 	uint32_t result = DEF_ERR_OTHER;
-	uint32_t out_text_length = 0;
-	size_t written = 0;
+	BIO* decoder = NULL;
+	BIO* encoded_data = NULL;
 	char* decoded = NULL;
 
 	if(!encoded_text || !text)
 		goto invalid_arg;
 
-	//Calc output size then allocate output buffer.
 	in_text_length = strlen(encoded_text);
+	if(in_text_length == 0)
+		goto invalid_arg;
+
 	out_text_length = ((in_text_length / 4) * 3);
 	out_text_length++;//+1 for NULL terminator.
 	decoded = (char*)malloc(out_text_length);
@@ -1148,18 +1195,33 @@ uint32_t Util_base64_decode(const char* encoded_text, Str_data* text)
 		goto api_failed;
 	}
 
-	result = mbedtls_base64_decode((unsigned char*)decoded, out_text_length, &written, (const unsigned char*)encoded_text, in_text_length);
-	if(result != 0)
+	decoder = BIO_new(BIO_f_base64());
+	if(!decoder)
 	{
-		DEF_LOG_RESULT(mbedtls_base64_decode, false, result);
-		goto mbed_tls_api_failed;
+		DEF_LOG_RESULT(BIO_new, false, 0);
+		goto openssl_api_failed;
+	}
+
+	encoded_data = BIO_new_mem_buf(encoded_text, in_text_length);
+	if(!encoded_data)
+	{
+		DEF_LOG_RESULT(BIO_new_mem_buf, false, 0);
+		goto openssl_api_failed;
+	}
+
+	BIO_set_flags(decoder, BIO_FLAGS_BASE64_NO_NL);
+	decoder = BIO_push(decoder, encoded_data);
+
+	//1 byte is reserved for NULL terminator.
+	openssl_result = BIO_read(decoder, decoded, (out_text_length - 1));
+	if(openssl_result < 0)
+	{
+		DEF_LOG_RESULT(BIO_read, false, openssl_result);
+		goto openssl_api_failed;
 	}
 
 	//Add NULL terminator.
-	if(out_text_length <= written)
-		decoded[out_text_length - 1] = 0x00;
-	else
-		decoded[written] = 0x00;
+	decoded[openssl_result] = 0x00;
 
 	result = Util_str_set(text, decoded);
 	if(result != DEF_SUCCESS)
@@ -1168,9 +1230,8 @@ uint32_t Util_base64_decode(const char* encoded_text, Str_data* text)
 		goto api_failed;
 	}
 
+	BIO_free_all(decoder);
 	free(decoded);
-	decoded = NULL;
-
 	return DEF_SUCCESS;
 
 	invalid_arg:
@@ -1180,16 +1241,16 @@ uint32_t Util_base64_decode(const char* encoded_text, Str_data* text)
 	return DEF_ERR_OUT_OF_MEMORY;
 
 	api_failed:
-	Util_str_free(text);
+	BIO_free_all(decoder);
 	free(decoded);
-	decoded = NULL;
+	Util_str_free(text);
 	return result;
 
-	mbed_tls_api_failed:
-	Util_str_free(text);
+	openssl_api_failed:
+	BIO_free_all(decoder);
 	free(decoded);
-	decoded = NULL;
-	return DEF_ERR_MBEDTLS_RETURNED_NOT_SUCCESS;
+	Util_str_free(text);
+	return DEF_ERR_OPENSSL_RETURNED_NOT_SUCCESS;
 }
 
 uint32_t Util_check_free_linear_space(void)

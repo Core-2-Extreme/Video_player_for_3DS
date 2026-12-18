@@ -371,15 +371,6 @@ static uint8_t util_audio_decoder_sample_format_size_table[] =
 
 //Code.
 #if DEF_DECODER_VIDEO_AUDIO_API_ENABLE
-//We can't get rid of this "int" because library uses "int" type as args.
-// static void Util_decoder_video_log_callback(void *avcl, int level, const char *fmt, va_list list)
-// {
-// 	if(level > AV_LOG_TRACE)
-// 		return;
-
-// 	DEF_LOG_VFORMAT(fmt, list);
-// }
-
 static void Util_decoder_video_free(void *opaque, uint8_t *data)
 {
 	(void)opaque;

@@ -1057,7 +1057,7 @@ static const Sem_license sem_license_this_app =
 {
 	.lib_info = (Util_lib_info[])
 	{
-		{ .name = "", .ver = "", .license = "GPLv3", .full_license_url = "https://raw.githubusercontent.com/Core-2-Extreme/Video_player_for_3DS/refs/heads/main/LICENSE", },
+		{ .name = "", .ver = "", .license = "GPLv3 or later", .full_license_url = "https://raw.githubusercontent.com/Core-2-Extreme/Video_player_for_3DS/refs/heads/main/LICENSE", },
 	},
 	.button = &sem_license_this_app_button,
 };

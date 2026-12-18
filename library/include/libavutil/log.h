@@ -424,4 +424,14 @@ int av_log_get_flags(void);
  * @}
  */
 
+//Start of 3ds branch modification.
+//Strip logs to reduce binary size.
+#undef av_log
+#undef av_vlog
+#undef av_log_once
+#define av_log(...) (void)(0)
+#define av_vlog(...) (void)(0)
+#define av_log_once(...) (void)(0)
+//End of 3ds branch modification.
+
 #endif /* AVUTIL_LOG_H */

@@ -212,10 +212,10 @@ framerate by adding `-r {fps}` (e.g. `ffmpeg -i "GNU.mp4" -c:a libvorbis -c:v mp
 * .webm
 
 ## Build
-You need to set up [devkitpro](https://devkitpro.org/wiki/Getting_Started) ([install guide + (version info)](library/_devkitpro_install.md))
+You need to set up [devkitPro](https://devkitpro.org/wiki/Getting_Started) ([install guide + (version info)](library/_devkitpro_install.md))
 
-After setting up devkitpro:
-* Clone this repository (`git clone https://github.com/core-2-extreme/{project_name}`).
+After setting up devkitPro:
+* Clone this repository (`git clone https://github.com/core-2-extreme/Video_player_for_3DS`).
   * On windows run `build_3dsx.bat` for `.3dsx` only build or `build.bat` for `.3dsx`+`.cia` build.
   * On other system, run `make 3dsx` for `.3dsx` only build or `make all` for `.3dsx`+`.cia` build.
 
@@ -490,26 +490,25 @@ Added allow skip frames option.
 Initial release.
 
 ## License
-This software is licensed under GNU General Public License v3.0 or later.
+This software is licensed under GNU General Public License v3 or later.
 
 Third party libraries are licensed under:
 
-| Library                                                                                                                | License                                                                                                                    | Original repository                                     |
-| ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| [citro2d](https://github.com/Core-2-Extreme/citro2d_custom/tree/7c7275903602fab9f7165e20c486040b8ec0d48c)              | [zlib](https://github.com/Core-2-Extreme/citro2d_custom/blob/7c7275903602fab9f7165e20c486040b8ec0d48c/LICENSE)             | ([original](https://github.com/devkitPro/citro2d))      |
-| [citro3d](https://github.com/Core-2-Extreme/citro3d_custom/tree/464b01141f7acf2ae8564a2c0a936b9c17c13219)              | [zlib](https://github.com/Core-2-Extreme/citro3d_custom/blob/464b01141f7acf2ae8564a2c0a936b9c17c13219/LICENSE)             | ([original](https://github.com/devkitPro/citro3d))      |
-| [curl](https://github.com/Core-2-Extreme/curl_for_3DS/tree/555f7e95e296995fb0fd1cc227ebb45912845eb5)                   | [MIT-like](https://github.com/Core-2-Extreme/curl_for_3DS/blob/555f7e95e296995fb0fd1cc227ebb45912845eb5/LICENSES/curl.txt) | ([original](https://github.com/curl/curl))              |
-| [dav1d](https://github.com/Core-2-Extreme/dav1d_for_3DS/tree/c40d9602629d39ae63bedd50c31fd926fa5eb51e)                 | [BSD 2-Clause](https://github.com/Core-2-Extreme/dav1d_for_3DS/blob/c40d9602629d39ae63bedd50c31fd926fa5eb51e/COPYING)      | ([original](https://github.com/videolan/dav1d))         |
-| [FFmpeg](https://github.com/Core-2-Extreme/FFmpeg_for_3DS/tree/dab24a843203b2b191f40e39907fb146f688ec5c)               | [GPLv3](https://github.com/Core-2-Extreme/FFmpeg_for_3DS/blob/dab24a843203b2b191f40e39907fb146f688ec5c/COPYING.GPLv3)      | ([original](https://github.com/FFmpeg/FFmpeg))          |
-| [jsmn](https://github.com/Core-2-Extreme/jsmn_for_3DS/tree/25647e692c7906b96ffd2b05ca54c097948e879c)                   | [MIT](https://github.com/Core-2-Extreme/jsmn_for_3DS/blob/25647e692c7906b96ffd2b05ca54c097948e879c/LICENSE)                | ([original](https://github.com/zserge/jsmn))            |
-| [LAME](https://github.com/Core-2-Extreme/libmp3lame_for_3DS/tree/f416c19b3140a8610507ebb60ac7cd06e94472b8)             | [LGPLv2](https://github.com/Core-2-Extreme/libmp3lame_for_3DS/blob/f416c19b3140a8610507ebb60ac7cd06e94472b8/COPYING)       | ([original](https://github.com/gypified/libmp3lame))    |
-| [libctru](https://github.com/Core-2-Extreme/libctru_custom/tree/7e3e1c1be4217093db1baca96d6dcf0db23588f4)              | [zlib](https://github.com/Core-2-Extreme/libctru_custom/blob/7e3e1c1be4217093db1baca96d6dcf0db23588f4/README.md)           | ([original](https://github.com/devkitPro/libctru))      |
-| [Mbed TLS](https://github.com/Core-2-Extreme/mbedtls_for_3DS/tree/ecf77d19bfc2b2630cccabb033ab7227ff6b0beb)            | [GPLv2](https://github.com/Core-2-Extreme/mbedtls_for_3DS/blob/ecf77d19bfc2b2630cccabb033ab7227ff6b0beb/LICENSE)           | ([original](https://github.com/Mbed-TLS/mbedtls))       |
-| [nghttp2](https://github.com/Core-2-Extreme/nghttp2_for_3DS/tree/68cb6900fde14c77f0cd7add0e094a862960eb99)             | [MIT](https://github.com/Core-2-Extreme/nghttp2_for_3DS/blob/68cb6900fde14c77f0cd7add0e094a862960eb99/COPYING)             | ([original](https://github.com/nghttp2/nghttp2))        |
-| [TF-PSA-Crypto](https://github.com/Core-2-Extreme/TF-PSA-Crypto_for_3ds/tree/961565a777395a8098342ab1e92ced8fb3ab5681) | [GPLv2](https://github.com/Core-2-Extreme/TF-PSA-Crypto_for_3ds/blob/961565a777395a8098342ab1e92ced8fb3ab5681/LICENSE)     | ([original](https://github.com/Mbed-TLS/TF-PSA-Crypto)) |
-| [stb](https://github.com/Core-2-Extreme/stb_for_3DS/tree/8c3b4f1a58aa77f9d020a3c9f53847e231e37fc5)                     | [Public Domain](https://github.com/Core-2-Extreme/stb_for_3DS/blob/8c3b4f1a58aa77f9d020a3c9f53847e231e37fc5/LICENSE)       | ([original](https://github.com/nothings/stb))           |
-| [x264](https://github.com/Core-2-Extreme/x264_for_3DS/tree/c24e06c2e184345ceb33eb20a15d1024d9fd3497)                   | [GPLv2](https://github.com/Core-2-Extreme/x264_for_3DS/blob/c24e06c2e184345ceb33eb20a15d1024d9fd3497/COPYING)              | ([original](https://github.com/mirror/x264))            |
-| [zlib](https://github.com/Core-2-Extreme/zlib_for_3DS/tree/da607da739fa6047df13e66a2af6b8bec7c2a498)                   | [zlib](https://github.com/Core-2-Extreme/zlib_for_3DS/blob/da607da739fa6047df13e66a2af6b8bec7c2a498/LICENSE)               | ([original](https://github.com/madler/zlib))            |
+| Library                                                                                                    | License                                                                                                                        | Original repository                                     |
+| ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- |
+| [citro2d](https://github.com/Core-2-Extreme/citro2d_custom/tree/b65ecdb01dab02bb95a68c103f84db67e31a783d)  | [zlib](https://github.com/Core-2-Extreme/citro2d_custom/blob/b65ecdb01dab02bb95a68c103f84db67e31a783d/LICENSE)                 | ([original](https://github.com/devkitPro/citro2d))      |
+| [citro3d](https://github.com/Core-2-Extreme/citro3d_custom/tree/363e7f486401b83b0a75184c83b88d377440d846)  | [zlib](https://github.com/Core-2-Extreme/citro3d_custom/blob/363e7f486401b83b0a75184c83b88d377440d846/LICENSE)                 | ([original](https://github.com/devkitPro/citro3d))      |
+| [curl](https://github.com/Core-2-Extreme/curl_for_3DS/tree/d5c3a403762ce06330adecae6a14483357415fc8)       | [curl](https://github.com/Core-2-Extreme/curl_for_3DS/blob/d5c3a403762ce06330adecae6a14483357415fc8/LICENSES/curl.txt)         | ([original](https://github.com/curl/curl))              |
+| [dav1d](https://github.com/Core-2-Extreme/dav1d_for_3DS/tree/3a3514edf8097946faf1d08584a53ca79bc16b5b)     | [BSD 2-Clause](https://github.com/Core-2-Extreme/dav1d_for_3DS/blob/3a3514edf8097946faf1d08584a53ca79bc16b5b/COPYING)          | ([original](https://github.com/videolan/dav1d))         |
+| [FFmpeg](https://github.com/Core-2-Extreme/FFmpeg_for_3DS/tree/8eb7f1d08ef8502e87c9a561ab6a26c564319be5)   | [GPLv3 or later](https://github.com/Core-2-Extreme/FFmpeg_for_3DS/blob/8eb7f1d08ef8502e87c9a561ab6a26c564319be5/COPYING.GPLv3) | ([original](https://github.com/FFmpeg/FFmpeg))          |
+| [jsmn](https://github.com/Core-2-Extreme/jsmn_for_3DS/tree/25647e692c7906b96ffd2b05ca54c097948e879c)       | [MIT](https://github.com/Core-2-Extreme/jsmn_for_3DS/blob/25647e692c7906b96ffd2b05ca54c097948e879c/LICENSE)                    | ([original](https://github.com/zserge/jsmn))            |
+| [LAME](https://github.com/Core-2-Extreme/libmp3lame_for_3DS/tree/f416c19b3140a8610507ebb60ac7cd06e94472b8) | [LGPLv2 or later](https://github.com/Core-2-Extreme/libmp3lame_for_3DS/blob/f416c19b3140a8610507ebb60ac7cd06e94472b8/COPYING)  | ([original](https://github.com/gypified/libmp3lame))    |
+| [libctru](https://github.com/Core-2-Extreme/libctru_custom/tree/dc2ae00d62cf5d6f430f153779511ce1e309e89a)  | [zlib](https://github.com/Core-2-Extreme/libctru_custom/blob/dc2ae00d62cf5d6f430f153779511ce1e309e89a/README.md)               | ([original](https://github.com/devkitPro/libctru))      |
+| [openssl](https://github.com/Core-2-Extreme/openssl_for_3DS/tree/429f26987a8c901f443543895c6d2dce44c89f88) | [Apache 2.0](https://github.com/Core-2-Extreme/openssl_for_3DS/blob/429f26987a8c901f443543895c6d2dce44c89f88/LICENSE.txt)      | ([original](https://github.com/openssl/openssl))        |
+| [nghttp2](https://github.com/Core-2-Extreme/nghttp2_for_3DS/tree/68cb6900fde14c77f0cd7add0e094a862960eb99) | [MIT](https://github.com/Core-2-Extreme/nghttp2_for_3DS/blob/68cb6900fde14c77f0cd7add0e094a862960eb99/COPYING)                 | ([original](https://github.com/nghttp2/nghttp2))        |
+| [stb](https://github.com/Core-2-Extreme/stb_for_3DS/tree/e58c54262472570c718b1b542d08450b3dd0d7b9)         | [Public Domain](https://github.com/Core-2-Extreme/stb_for_3DS/blob/e58c54262472570c718b1b542d08450b3dd0d7b9/LICENSE)           | ([original](https://github.com/nothings/stb))           |
+| [x264](https://github.com/Core-2-Extreme/x264_for_3DS/tree/8b2d20a6b82d3eb8ba4cf6718d420beb485f8c11)       | [GPLv2 or later](https://github.com/Core-2-Extreme/x264_for_3DS/blob/8b2d20a6b82d3eb8ba4cf6718d420beb485f8c11/COPYING)         | ([original](https://github.com/mirror/x264))            |
+| [zlib](https://github.com/Core-2-Extreme/zlib_for_3DS/tree/99623ef7097352da7993ba614161fd6a311e046e)       | [zlib](https://github.com/Core-2-Extreme/zlib_for_3DS/blob/99623ef7097352da7993ba614161fd6a311e046e/LICENSE)                   | ([original](https://github.com/madler/zlib))            |
 
 ## Credits
 * Core 2 Extreme

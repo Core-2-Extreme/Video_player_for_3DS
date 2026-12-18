@@ -12,12 +12,14 @@
 extern "C" {
 #endif
 
+//Start of 3ds branch modification.
 #if __GNUC__
 //We don't want to see warnings in 3rd party headers.
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wpedantic"
 #pragma GCC diagnostic ignored "-Wdouble-promotion"
 #endif //__GNUC__
+//End of 3ds branch modification.
 
 #include <citro3d.h>
 #include <tex3ds.h>
@@ -28,9 +30,11 @@ extern "C" {
 #include "c2d/text.h"
 #include "c2d/font.h"
 
+//Start of 3ds branch modification.
 #if __GNUC__
 #pragma GCC diagnostic pop
 #endif //__GNUC__
+//End of 3ds branch modification.
 
 #ifdef __cplusplus
 }

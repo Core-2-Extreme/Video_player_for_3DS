@@ -148,6 +148,7 @@ LICENSE
 
 */
 
+//Start of 3ds branch modification.
 #if __GNUC__
 //We don't want to see warnings in 3rd party headers.
 #pragma GCC diagnostic push
@@ -155,6 +156,7 @@ LICENSE
 #pragma GCC diagnostic ignored "-Wstack-usage="
 #pragma GCC diagnostic ignored "-Wmissing-prototypes"
 #endif //__GNUC__
+//End of 3ds branch modification.
 
 #ifndef INCLUDE_STB_IMAGE_WRITE_H
 #define INCLUDE_STB_IMAGE_WRITE_H
@@ -1635,9 +1637,11 @@ STBIWDEF int stbi_write_jpg(char const *filename, int x, int y, int comp, const 
 
 #endif // STB_IMAGE_WRITE_IMPLEMENTATION
 
+//Start of 3ds branch modification.
 #if __GNUC__
 #pragma GCC diagnostic pop
 #endif //__GNUC__
+//End of 3ds branch modification.
 
 /* Revision history
       1.16  (2021-07-11)

@@ -8,6 +8,7 @@
 extern "C" {
 #endif
 
+//Start of 3ds branch modification.
 #if __GNUC__
 //We don't want to see warnings in 3rd party headers.
 #pragma GCC diagnostic push
@@ -24,6 +25,7 @@ extern "C" {
 #endif //__cplusplus
 
 #endif //__GNUC__
+//End of 3ds branch modification.
 
 #if defined(_3DS) && !defined(__3DS__)
 #warning "Please update your Makefile and replace -DARM11 -D_3DS with -D__3DS__"
@@ -98,7 +100,15 @@ extern "C" {
 #include <3ds/services/srvpm.h>
 #include <3ds/services/loader.h>
 #include <3ds/services/y2r.h>
+#include <3ds/services/mcucam.h>
+#include <3ds/services/mcugpu.h>
+#include <3ds/services/mcuhid.h>
+#include <3ds/services/mcurtc.h>
+#include <3ds/services/mcusnd.h>
+#include <3ds/services/mcunwm.h>
 #include <3ds/services/mcuhwc.h>
+#include <3ds/services/mcupls.h>
+#include <3ds/services/mcucdc.h>
 #include <3ds/services/cdcchk.h>
 
 #include <3ds/gpu/gx.h>
@@ -122,9 +132,11 @@ extern "C" {
 #include <3ds/gdbhio_dev.h>
 #include <3ds/3dslink.h>
 
+//Start of 3ds branch modification.
 #if __GNUC__
 #pragma GCC diagnostic pop
 #endif //__GNUC__
+//End of 3ds branch modification.
 
 #ifdef __cplusplus
 }

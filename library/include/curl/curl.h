@@ -29,11 +29,13 @@
  *   https://curl.se/libcurl/
  */
 
+//Start of 3ds branch modification.
 #if __GNUC__
 /* We don't want to see warnings in 3rd party headers. */
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wpedantic"
 #endif /* __GNUC__ */
+//End of 3ds branch modification.
 
 #ifdef CURL_NO_OLDIES
 #define CURL_STRICTER /* not used since 8.11.0 */
@@ -3350,8 +3352,10 @@ CURL_EXTERN CURLcode curl_easy_ssls_export(CURL *curl,
 #endif /* __STDC__ >= 1 */
 #endif /* gcc >= 4.3 && !__cplusplus && !CURL_DISABLE_TYPECHECK */
 
+//Start of 3ds branch modification.
 #if __GNUC__
 #pragma GCC diagnostic pop
 #endif /* __GNUC__ */
+//End of 3ds branch modification.
 
 #endif /* CURLINC_CURL_H */

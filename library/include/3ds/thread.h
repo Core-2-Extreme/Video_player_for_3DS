@@ -57,12 +57,14 @@ Thread threadCreate(ThreadFunc entrypoint, void* arg, size_t stack_size, int pri
  */
 Handle threadGetHandle(Thread thread);
 
+//Start of 3ds branch modification.
 /**
  * @brief Retrieves the entry point for thread.
  * @param thread libctru thread handle
  * @return entry point address
  */
 void* threadGetEntryPoint(Thread thread);
+//End of 3ds branch modification.
 
 /**
  * @brief Retrieves the exit code of a finished libctru thread.

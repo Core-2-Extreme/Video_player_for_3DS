@@ -16,6 +16,7 @@
 
 //Defines.
 #define DISPLAYED_LINES					(uint8_t)(23)
+#define BIN_PER_LINE					(uint16_t)(32)
 
 #define BOX_X							(double)(0)		//Box X offset for log screen in px.
 #define BOX_Y							(double)(12.5)	//Box Y offset for log screen in px.
@@ -320,6 +321,39 @@ uint32_t Util_log_save_string(const char* caller, const char* symbol_name, const
 		return Util_log_format(caller, "%s", text);
 	else
 		return Util_log_format(caller, "%s: %s", symbol_name, text);
+}
+
+uint32_t Util_log_save_ptr(const char* caller, const char* symbol_name, void* ptr)
+{
+	if(!symbol_name || strlen(symbol_name) == 0)
+		return Util_log_format(caller, "0x%" PRIXPTR, ptr);
+	else
+		return Util_log_format(caller, "%s: 0x%" PRIXPTR, symbol_name, ptr);
+}
+
+uint32_t Util_log_save_bin(const char* caller, const char* symbol_name, uint8_t* data, uint32_t size)
+{
+	uint32_t previous_offset = 0;
+	uint32_t offset = 0;
+	uint32_t log_index = 0;
+	char buffer[(BIN_PER_LINE * 3) + 1] = { 0, };
+
+	while(offset < size)
+	{
+		uint32_t buffer_offset = 0;
+
+		while(buffer_offset < sizeof(buffer) && offset < size)
+			buffer_offset += snprintf(&buffer[buffer_offset], (sizeof(buffer) - buffer_offset), " %02" PRIX8, data[offset++]);
+
+		if(!symbol_name || strlen(symbol_name) == 0)
+			log_index = Util_log_format(caller, "[%" PRIu32 "~%" PRIu32 "]: 0x%s", previous_offset, (offset - 1), buffer);
+		else
+			log_index = Util_log_format(caller, "%s[%" PRIu32 "~%" PRIu32 "]: 0x%s", symbol_name, previous_offset, (offset - 1), buffer);
+
+		previous_offset = offset;
+	}
+
+	return log_index;
 }
 
 void Util_log_main(const Hid_info* key)

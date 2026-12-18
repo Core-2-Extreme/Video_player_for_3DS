@@ -182,6 +182,31 @@ uint32_t Util_log_save_double(const char* caller, const char* symbol_name, doubl
 */
 uint32_t Util_log_save_string(const char* caller, const char* symbol_name, const char* text);
 
+/**
+ * @brief Save a pointer.
+ * Always return DEF_LOG_INDEX_AUTO if log API is not initialized.
+ * It's recommended to use DEF_LOG_PTR().
+ * @param caller (in) Caller name, can be NULL.
+ * @param symbol_name (in) Human friendly symbol name, can be NULL.
+ * @param ptr (in) Pointer to log.
+ * @return Internal log index that can be used for Util_log_(v)format_append().
+ * @note Thread safe.
+*/
+uint32_t Util_log_save_ptr(const char* caller, const char* symbol_name, void* ptr);
+
+/**
+ * @brief Save a binary.
+ * Always return DEF_LOG_INDEX_AUTO if log API is not initialized.
+ * It's recommended to use DEF_LOG_BIN().
+ * @param caller (in) Caller name, can be NULL.
+ * @param symbol_name (in) Human friendly symbol name, can be NULL.
+ * @param data (in) Binary data to log.
+ * @param size (in) Binary data size in bytes.
+ * @return Internal log index that can be used for Util_log_(v)format_append().
+ * @note Thread safe.
+*/
+uint32_t Util_log_save_bin(const char* caller, const char* symbol_name, uint8_t* data, uint32_t size);
+
 //Useful log macros.
 #define DEF_LOG_FORMAT(...) Util_log_format(__func__, __VA_ARGS__)
 #define DEF_LOG_VFORMAT(format, va_arg_list) Util_log_vformat(__func__, format, va_arg_list)
@@ -208,6 +233,8 @@ uint32_t Util_log_save_string(const char* caller, const char* symbol_name, const
 #define DEF_LOG_HEX(value) Util_log_save_hex(__func__, #value, value)
 #define DEF_LOG_DOUBLE(value) Util_log_save_double(__func__, #value, value)
 #define DEF_LOG_STRING(text) Util_log_save_string(__func__, #text, text)
+#define DEF_LOG_PTR(ptr) Util_log_save_ptr(__func__, #ptr, ptr)
+#define DEF_LOG_BIN(data, size) Util_log_save_bin(__func__, #data, data, size)
 
 /**
  * @brief Process user input for Util_log_draw().

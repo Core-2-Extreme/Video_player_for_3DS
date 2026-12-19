@@ -131,10 +131,10 @@ LDFLAGS		+= $(foreach s,$(UNDEF_S_DEC),-Wl,--defsym,$(s)=ff_anull_decoder)
 #Encoders.
 #nm -S --defined-only library/lib/libavcodec.a | grep "R ff_.*_encoder$"
 UNDEF_A_ENC ?=
-#UNDEF_A_ENC += ff_aac_encoder ff_ac3_encoder ff_libmp3lame_encoder ff_mp2_encoder
+UNDEF_A_ENC += ff_aac_encoder ff_ac3_encoder ff_libmp3lame_encoder ff_mp2_encoder
 UNDEF_V_ENC ?=
-#UNDEF_V_ENC += ff_mjpeg_encoder ff_mpeg1video_encoder ff_mpeg2video_encoder
-#UNDEF_V_ENC += ff_mpeg4_encoder ff_h263_encoder ff_h263p_encoder ff_libx264_encoder
+UNDEF_V_ENC += ff_mjpeg_encoder ff_mpeg1video_encoder ff_mpeg2video_encoder
+UNDEF_V_ENC += ff_mpeg4_encoder ff_h263_encoder ff_h263p_encoder ff_libx264_encoder
 UNDEF_S_ENC ?=
 LDFLAGS		+= $(foreach s,$(UNDEF_A_ENC),-Wl,--defsym,$(s)=ff_anull_encoder)
 LDFLAGS		+= $(foreach s,$(UNDEF_V_ENC),-Wl,--defsym,$(s)=ff_vnull_encoder)

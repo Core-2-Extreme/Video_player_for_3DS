@@ -99,6 +99,7 @@ uint32_t Util_sync_create(Sync_data* sync_object, Sync_type type)
 		goto out_of_memory;
 
 	//Init fields based on object type.
+	memset(sync_object->internal_object, 0x00, sizeof(Sync_internal_data));
 	data = (Sync_internal_data*)sync_object->internal_object;
 	data->ref_count = 0;
 	data->type = type;

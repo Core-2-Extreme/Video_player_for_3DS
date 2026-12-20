@@ -175,6 +175,7 @@ uint32_t Util_expl_init(void)
 		Util_watch_add(WATCH_HANDLE_EXPL, &util_expl_file_button[i].selected, sizeof(util_expl_file_button[i].selected));
 
 	util_expl_init = true;
+	util_expl_read_dir_request = true;
 	return DEF_SUCCESS;
 
 	already_inited:
@@ -363,8 +364,6 @@ void Util_expl_set_show_flag(bool flag)
 		return;
 
 	util_expl_show_flag = flag;
-	if(flag)
-		util_expl_read_dir_request = true;
 }
 
 void Util_expl_draw(void)

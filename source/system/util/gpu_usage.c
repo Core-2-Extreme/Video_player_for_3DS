@@ -162,13 +162,16 @@ void Util_gpu_usage_calculate_thread(void* arg)
 
 	while(util_gpu_usage_init)
 	{
+		uint32_t result = DEF_ERR_OTHER;
+
 		//Update GPU usage every 1000ms.
 		svcWaitSynchronization(util_gpu_usage_timer_handle, U64_MAX);
 
-		Util_sync_lock(&util_gpu_usage_mutex, UINT64_MAX);
-
 		memcpy(&log_old, &log, sizeof(GSPGPU_PerfLog));
-		if(GSPGPU_GetPerfLog(&log) == DEF_SUCCESS)
+		result = GSPGPU_GetPerfLog(&log);
+
+		Util_sync_lock(&util_gpu_usage_mutex, UINT64_MAX);
+		if(result == DEF_SUCCESS)
 		{
 			double time_us = (Util_get_diff(log.entries[GSPGPU_EVENT_PSC0].totalDurationUs, log_old.entries[GSPGPU_EVENT_PSC0].totalDurationUs, UINT32_MAX));
 

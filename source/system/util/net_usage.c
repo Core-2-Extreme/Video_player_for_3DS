@@ -266,14 +266,17 @@ void Util_net_usage_calculate_thread(void* arg)
 
 	while(util_net_usage_init)
 	{
+		uint32_t result = DEF_ERR_OTHER;
+
 		//Update NET usage every 1000ms.
 		svcWaitSynchronization(util_net_usage_timer_handle, U64_MAX);
 
-		Util_sync_lock(&util_net_usage_mutex, UINT64_MAX);
-
 		memcpy(&stack_old, &stack, sizeof(GSPGPU_PerfLog));
 		size = sizeof(SOCU_StackStatistics);
-		if(SOCU_GetNetworkOpt_(socket_handle, SOL_CONFIG, NETOPT_STACK_STATISTICS, &stack, &size) == DEF_SUCCESS)
+		result = SOCU_GetNetworkOpt_(socket_handle, SOL_CONFIG, NETOPT_STACK_STATISTICS, &stack, &size);
+
+		Util_sync_lock(&util_net_usage_mutex, UINT64_MAX);
+		if(result == DEF_SUCCESS)
 		{
 			//Update DL/UL speed.
 			if(stack.r_total_size < stack_old.r_total_size || stack.s_total_size < stack_old.s_total_size)
@@ -293,7 +296,6 @@ void Util_net_usage_calculate_thread(void* arg)
 			util_net_usage_download_speed = 0;
 			util_net_usage_upload_speed = 0;
 		}
-
 		Util_sync_unlock(&util_net_usage_mutex);
 	}
 

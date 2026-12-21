@@ -4582,7 +4582,6 @@ void Vid_exit_thread(void* arg)
 	DEF_LOG_STRING("Thread started.");
 	uint32_t result = DEF_ERR_OTHER;
 
-	vid_player.inited = false;
 	vid_player.thread_suspend = false;
 	vid_player.is_selecting_audio_track = false;
 	vid_player.is_selecting_subtitle_track = false;
@@ -6646,16 +6645,20 @@ void Vid_convert_thread(void* arg)
 					//Set texture data.
 					if(result == DEF_SUCCESS)
 					{
+						bool is_direct = false;
 						uint8_t image_index = vid_player.next_store_index[packet_index];
 
 						//We don't need to copy padding area for Y direction.
 						height = vid_player.video_info[packet_index].height;
 
 						if(!(vid_player.sub_state & PLAYER_SUB_STATE_HW_DECODING) && (vid_player.sub_state & PLAYER_SUB_STATE_HW_CONVERSION))//Raw image is texture format.
-							result = Draw_large_texture_set_data(&vid_player.large_image[image_index][packet_index], video, width, height, true);
-						else//Raw image is NOT texture format.
-							result = Draw_large_texture_set_data(&vid_player.large_image[image_index][packet_index], video, width, height, false);
+						{
+							//However, height must be multiple of 8 per texture format.
+							height = ((height + 0x07) & ~0x07);
+							is_direct = true;
+						}
 
+						result = Draw_large_texture_set_data(&vid_player.large_image[image_index][packet_index], video, width, height, is_direct);
 						if(result != DEF_SUCCESS)
 							DEF_LOG_RESULT(Draw_large_texture_set_data, false, result);
 					}

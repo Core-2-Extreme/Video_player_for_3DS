@@ -107,8 +107,8 @@ void Draw_texture_free(Draw_image_data* image);
  * @brief Set raw image data to texture.
  * @param image (in/out) Pointer for texture.
  * @param raw_image (in) Pointer for raw image data (must be texture format).
- * @param pic_width (in) Raw image width (up to DEF_DRAW_MAX_TEXTURE_SIZE).
- * @param pic_height (in) Raw image height (up to DEF_DRAW_MAX_TEXTURE_SIZE).
+ * @param pic_width (in) Raw image width (up to DEF_DRAW_MAX_TEXTURE_SIZE, must be multiple of 8).
+ * @param pic_height (in) Raw image height (up to DEF_DRAW_MAX_TEXTURE_SIZE, must be multiple of 8).
  * @return On success DEF_SUCCESS, on failure DEF_ERR_*.
  * @note Thread safe.
 */

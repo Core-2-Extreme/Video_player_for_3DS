@@ -481,8 +481,9 @@ uint32_t Draw_texture_set_data_direct(Draw_image_data* image, uint8_t* raw_image
 	if(!util_draw_init)
 		goto not_inited;
 
-	if(!image || !image->subtex || !image->c2d.tex || !raw_image || pic_width > DEF_DRAW_MAX_TEXTURE_SIZE || pic_width == 0
-	|| pic_height > DEF_DRAW_MAX_TEXTURE_SIZE || pic_height == 0 || pic_width > image->c2d.tex->width || pic_height > image->c2d.tex->height
+	if(!image || !image->subtex || !image->c2d.tex || !raw_image || pic_width > DEF_DRAW_MAX_TEXTURE_SIZE
+	|| pic_width == 0 || (pic_width % 8) != 0 || pic_height > DEF_DRAW_MAX_TEXTURE_SIZE || pic_height == 0
+	|| (pic_height % 8) != 0 || pic_width > image->c2d.tex->width || pic_height > image->c2d.tex->height
 	|| (image->c2d.tex->fmt != GPU_RGBA8 && image->c2d.tex->fmt != GPU_RGB8 && image->c2d.tex->fmt != GPU_RGB565))
 		goto invalid_arg;
 
@@ -501,7 +502,7 @@ uint32_t Draw_texture_set_data_direct(Draw_image_data* image, uint8_t* raw_image
 	image->subtex->bottom = (1 - (pic_height / (float)image->c2d.tex->height));
 	image->c2d.subtex = image->subtex;
 
-	copy_size = pic_width * 8 * pixel_size;
+	copy_size = (pic_width * 8 * pixel_size);
 
 #if DEF_DRAW_DMA_ENABLE
 	dmaConfigInitDefault(&dma_config);
@@ -517,17 +518,17 @@ uint32_t Draw_texture_set_data_direct(Draw_image_data* image, uint8_t* raw_image
 	dma_config.srcCfg.transferStride = dma_config.srcCfg.burstStride;
 
 	dma_result = svcStartInterProcessDma(&dma_handle, CUR_PROCESS_HANDLE, (uint32_t)image->c2d.tex->data,
-	CUR_PROCESS_HANDLE, (uint32_t)raw_image, pic_width * pic_height * pixel_size, &dma_config);
+	CUR_PROCESS_HANDLE, (uint32_t)raw_image, (pic_width * pic_height * pixel_size), &dma_config);
 
 	if(dma_result == DEF_SUCCESS)
 		svcWaitSynchronization(dma_handle, INT64_MAX);
 
 	svcCloseHandle(dma_handle);
 #else
-	for(uint32_t i = 0; i < pic_height / 8; i ++)
+	for(uint32_t i = 0; i < (pic_height / 8); i ++)
 	{
 		memcpy_asm(&((uint8_t*)image->c2d.tex->data)[tex_offset], &raw_image[buffer_offset], copy_size);
-		tex_offset += image->c2d.tex->width * pixel_size * 8;
+		tex_offset += (image->c2d.tex->width * pixel_size * 8);
 		buffer_offset += copy_size;
 	}
 #endif //DEF_DRAW_DMA_ENABLE

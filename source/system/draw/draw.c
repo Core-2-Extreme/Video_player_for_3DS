@@ -63,6 +63,8 @@
 #define LCD_WIDTH(lcd)				(uint16_t)((lcd == DRAW_SCREEN_BOTTOM) ? BOT_LCD_WIDTH : TOP_LCD_WIDTH)		//LCD width for specified LCD.
 #define LCD_HEIGHT					(uint16_t)(240)	//Top height.
 
+#define TEXTURE_ALIGN				(uint8_t)(8)	//Texture alignment.
+
 //Typedefs.
 //Define shorter state name for hid state.
 typedef enum
@@ -482,8 +484,8 @@ uint32_t Draw_texture_set_data_direct(Draw_image_data* image, uint8_t* raw_image
 		goto not_inited;
 
 	if(!image || !image->subtex || !image->c2d.tex || !raw_image || pic_width > DEF_DRAW_MAX_TEXTURE_SIZE
-	|| pic_width == 0 || (pic_width % 8) != 0 || pic_height > DEF_DRAW_MAX_TEXTURE_SIZE || pic_height == 0
-	|| (pic_height % 8) != 0 || pic_width > image->c2d.tex->width || pic_height > image->c2d.tex->height
+	|| pic_width == 0 || (pic_width % TEXTURE_ALIGN) != 0 || pic_height > DEF_DRAW_MAX_TEXTURE_SIZE || pic_height == 0
+	|| (pic_height % TEXTURE_ALIGN) != 0 || pic_width > image->c2d.tex->width || pic_height > image->c2d.tex->height
 	|| (image->c2d.tex->fmt != GPU_RGBA8 && image->c2d.tex->fmt != GPU_RGB8 && image->c2d.tex->fmt != GPU_RGB565))
 		goto invalid_arg;
 
@@ -502,7 +504,7 @@ uint32_t Draw_texture_set_data_direct(Draw_image_data* image, uint8_t* raw_image
 	image->subtex->bottom = (1 - (pic_height / (float)image->c2d.tex->height));
 	image->c2d.subtex = image->subtex;
 
-	copy_size = (pic_width * 8 * pixel_size);
+	copy_size = (pic_width * TEXTURE_ALIGN * pixel_size);
 
 #if DEF_DRAW_DMA_ENABLE
 	dmaConfigInitDefault(&dma_config);
@@ -513,7 +515,7 @@ uint32_t Draw_texture_set_data_direct(Draw_image_data* image, uint8_t* raw_image
 	dma_config.flags |= DMACFG_USE_SRC_CONFIG;
 	dma_config.srcCfg.allowedAlignments = (8 | 4 | 2 | 1);
 	dma_config.srcCfg.burstSize = copy_size;
-	dma_config.srcCfg.burstStride = (image->c2d.tex->width * pixel_size * 8);
+	dma_config.srcCfg.burstStride = (image->c2d.tex->width * pixel_size * TEXTURE_ALIGN);
 	dma_config.srcCfg.transferSize = dma_config.srcCfg.burstSize;
 	dma_config.srcCfg.transferStride = dma_config.srcCfg.burstStride;
 
@@ -525,10 +527,10 @@ uint32_t Draw_texture_set_data_direct(Draw_image_data* image, uint8_t* raw_image
 
 	svcCloseHandle(dma_handle);
 #else
-	for(uint32_t i = 0; i < (pic_height / 8); i ++)
+	for(uint32_t i = 0; i < (pic_height / TEXTURE_ALIGN); i ++)
 	{
 		memcpy_asm(&((uint8_t*)image->c2d.tex->data)[tex_offset], &raw_image[buffer_offset], copy_size);
-		tex_offset += (image->c2d.tex->width * pixel_size * 8);
+		tex_offset += (image->c2d.tex->width * pixel_size * TEXTURE_ALIGN);
 		buffer_offset += copy_size;
 	}
 #endif //DEF_DRAW_DMA_ENABLE
@@ -584,7 +586,7 @@ uint32_t Draw_texture_set_data(Draw_image_data* image, uint8_t* raw_image, uint3
 	increase_list_y[4] = (2 * pixel_size);
 	increase_list_y[5] = (6 * pixel_size);
 	increase_list_y[6] = (2 * pixel_size);
-	increase_list_y[7] = (((image->c2d.tex->width * 8) - 42) * pixel_size);
+	increase_list_y[7] = (((image->c2d.tex->width * TEXTURE_ALIGN) - 42) * pixel_size);
 
 	y_max = pic_height - height_offset;
 	x_max = pic_width - width_offset;

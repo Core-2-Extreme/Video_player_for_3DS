@@ -154,7 +154,20 @@ uint32_t Util_converter_y2r_init(void);
  * @return On success DEF_SUCCESS, on failure DEF_ERR_* or Nintendo API's error.
  * @warning Thread dangerous (untested).
 */
-uint32_t Util_converter_y2r_yuv420p_to_rgb565le(const uint8_t* yuv420p, uint8_t** rgb565, uint16_t width, uint16_t height, bool texture_format);
+uint32_t Util_converter_y2r_yuv420p_to_rgb565le(const uint8_t* yuv420p, uint8_t** rgb565, uint16_t width, uint16_t height, bool is_texture_format);
+
+/**
+ * @brief Convert YUV420P to BGR888 (hardware conversion).
+ * @param yuv420p (in) Pointer for yuv420p data.
+ * @param bgr888 (out) Pointer for bgr888 data, the pointer will be allocated inside of function.
+ * @param width (in) Picture width.
+ * @param height (in) Picture height.
+ * @param texture_format (in) When true, bgr888 data will be outputted as texture format that
+ * can be used for Draw_texture_set_data_direct().
+ * @return On success DEF_SUCCESS, on failure DEF_ERR_* or Nintendo API's error.
+ * @warning Thread dangerous (untested).
+*/
+uint32_t Util_converter_y2r_yuv420p_to_bgr888(const uint8_t* yuv420p, uint8_t** bgr888, uint16_t width, uint16_t height, bool is_texture_format);
 
 /**
  * @brief Uninitialize a y2r(hardware color converter).
@@ -167,6 +180,7 @@ void Util_converter_y2r_exit(void);
 
 #define Util_converter_y2r_init() DEF_ERR_DISABLED
 #define Util_converter_y2r_yuv420p_to_rgb565le(...) DEF_ERR_DISABLED
+#define Util_converter_y2r_yuv420p_to_bgr888(...) DEF_ERR_DISABLED
 #define Util_converter_y2r_exit()
 
 #endif //DEF_CONVERTER_HW_API_ENABLE

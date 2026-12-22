@@ -43,6 +43,9 @@
 extern void yuv420p_to_rgb565le_asm(const uint8_t* yuv420p, uint8_t* rgb565, uint32_t width, uint32_t height);
 extern void yuv420p_to_rgb888le_asm(const uint8_t* yuv420p, uint8_t* rgb888, uint32_t width, uint32_t height);
 #endif //DEF_CONVERTER_SW_ASM_API_ENABLE
+#if DEF_CONVERTER_HW_API_ENABLE
+static uint32_t Util_converter_y2r_yuv420p(const uint8_t* yuv420p, uint8_t** out, uint16_t width, uint16_t height, bool is_texture_format, bool is_888);
+#endif //DEF_CONVERTER_HW_API_ENABLE
 
 //Variables.
 #if DEF_CONVERTER_SW_FFMPEG_COLOR_API_ENABLE
@@ -670,8 +673,27 @@ uint32_t Util_converter_y2r_init(void)
 	return result;
 }
 
-uint32_t Util_converter_y2r_yuv420p_to_rgb565le(const uint8_t* yuv420p, uint8_t** rgb565, uint16_t width, uint16_t height, bool texture_format)
+uint32_t Util_converter_y2r_yuv420p_to_rgb565le(const uint8_t* yuv420p, uint8_t** rgb565, uint16_t width, uint16_t height, bool is_texture_format)
 {
+	return Util_converter_y2r_yuv420p(yuv420p, rgb565, width, height, is_texture_format, false);
+}
+
+uint32_t Util_converter_y2r_yuv420p_to_bgr888(const uint8_t* yuv420p, uint8_t** bgr888, uint16_t width, uint16_t height, bool is_texture_format)
+{
+	return Util_converter_y2r_yuv420p(yuv420p, bgr888, width, height, is_texture_format, true);
+}
+
+void Util_converter_y2r_exit(void)
+{
+	if(util_y2r_init)
+		y2rExit();
+
+	util_y2r_init = false;
+}
+
+static uint32_t Util_converter_y2r_yuv420p(const uint8_t* yuv420p, uint8_t** out, uint16_t width, uint16_t height, bool is_texture_format, bool is_888)
+{
+	uint8_t pixel_size = (is_888 ? 3 : 2);
 	uint32_t result = DEF_ERR_OTHER;
 	Y2RU_ConversionParams y2r_parameters = { 0, };
 	Handle conversion_finish_event_handle = 0;
@@ -679,18 +701,18 @@ uint32_t Util_converter_y2r_yuv420p_to_rgb565le(const uint8_t* yuv420p, uint8_t*
 	if(!util_y2r_init)
 		goto not_inited;
 
-	if(!yuv420p || !rgb565 || width == 0 || height == 0 || width % 2 != 0 || height % 2 != 0)
+	if(!yuv420p || !out || width == 0 || height == 0 || width % 2 != 0 || height % 2 != 0)
 		goto invalid_arg;
 
-	free(*rgb565);
-	*rgb565 = (uint8_t*)linearAlloc(width * height * 2);
-	if(!*rgb565)
+	free(*out);
+	*out = (uint8_t*)linearAlloc(width * height * pixel_size);
+	if(!*out)
 		goto out_of_memory;
 
 	y2r_parameters.input_format = INPUT_YUV420_INDIV_8;
-	y2r_parameters.output_format = OUTPUT_RGB_16_565;
+	y2r_parameters.output_format = (is_888 ? OUTPUT_RGB_24 : OUTPUT_RGB_16_565);
 	y2r_parameters.rotation = ROTATION_NONE;
-	y2r_parameters.block_alignment = texture_format ? BLOCK_8_BY_8 : BLOCK_LINE;
+	y2r_parameters.block_alignment = (is_texture_format ? BLOCK_8_BY_8 : BLOCK_LINE);
 	y2r_parameters.input_line_width = width;
 	y2r_parameters.input_lines = height;
 	y2r_parameters.standard_coefficient = COEFFICIENT_ITU_R_BT_709_SCALING;
@@ -724,7 +746,7 @@ uint32_t Util_converter_y2r_yuv420p_to_rgb565le(const uint8_t* yuv420p, uint8_t*
 		goto nintendo_api_failed;
 	}
 
-	result = Y2RU_SetReceiving(*rgb565, width * height * 2, width * 2 * 4, 0);
+	result = Y2RU_SetReceiving(*out, (width * height * pixel_size), width * 2 * 4, 0);
 	if(result != DEF_SUCCESS)
 	{
 		DEF_LOG_RESULT(Y2RU_SetReceiving, false, result);
@@ -761,14 +783,6 @@ uint32_t Util_converter_y2r_yuv420p_to_rgb565le(const uint8_t* yuv420p, uint8_t*
 
 	nintendo_api_failed:
 	return result;
-}
-
-void Util_converter_y2r_exit(void)
-{
-	if(util_y2r_init)
-		y2rExit();
-
-	util_y2r_init = false;
 }
 #endif //DEF_CONVERTER_HW_API_ENABLE
 

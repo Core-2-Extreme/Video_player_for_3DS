@@ -63,7 +63,7 @@ uint32_t Util_encoder_audio_encode(uint32_t size, const uint8_t* raw_data, uint8
 
 /**
  * @brief Encode a video frame.
- * @param raw_data (in) Pointer for raw image data (yuv420p).
+ * @param raw_data (in) Pointer for raw image data (RAW_PIXEL_YUV420P).
  * @param session (in) Session number.
  * @return On success DEF_SUCCESS, on failure DEF_ERR_*.
  * @warning Thread dangerous (untested).
@@ -95,7 +95,7 @@ void Util_encoder_close_output_file(uint8_t session);
 /**
  * @brief Encode image file.
  * @param path (in) File path.
- * @param raw_data (in) Pointer for raw image (RGB888).
+ * @param raw_data (in) Pointer for raw image (RAW_PIXEL_RGB888).
  * @param width (in) Image width.
  * @param height (in) Image height.
  * @param codec (in) Image codec.

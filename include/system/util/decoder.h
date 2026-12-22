@@ -328,7 +328,7 @@ uint32_t Util_decoder_video_get_image(uint8_t** raw_data, double* current_pos, u
 /**
  * @brief Get raw image.
  * Call it after calling Util_decoder_mvd_decode().
- * @param raw_data (out) Pointer for raw image (RGB565LE), the pointer will be allocated inside of function.
+ * @param raw_data (out) Pointer for raw image (RAW_PIXEL_RGB565LE), the pointer will be allocated inside of function.
  * @param current_pos (out) Current video pos (in ms).
  * @param width (in) Image width.
  * @param height (in) Image height.
@@ -423,7 +423,7 @@ void Util_decoder_close_file(uint8_t session);
 /**
  * @brief Decode image file.
  * @param path (in) File path.
- * @param raw_data (out) Pointer for raw image (RGB888BE or RGBA8888BE), the pointer will be allocated inside of function.
+ * @param raw_data (out) Pointer for raw image (format), the pointer will be allocated inside of function.
  * @param width (out) Image width.
  * @param height (out) Image height.
  * @param format (out) Image format (RAW_PIXEL_RGBA8888, RAW_PIXEL_RGB888, RAW_PIXEL_GRAYALPHA88 or RAW_PIXEL_GRAY8).
@@ -436,7 +436,7 @@ uint32_t Util_decoder_image_decode(const char* path, uint8_t** raw_data, uint32_
  * @brief Decode image data.
  * @param compressed_data (in) Compressed data (.png, .jpg etc...).
  * @param compressed_buffer_size (in) Compressed data size.
- * @param raw_data (out) Pointer for raw image (RGB888BE or RGBA8888BE), the pointer will be allocated inside of function.
+ * @param raw_data (out) Pointer for raw image (format), the pointer will be allocated inside of function.
  * @param width (out) Image width.
  * @param height (out) Image height.
  * @param format (out) Image format (RAW_PIXEL_RGBA8888, RAW_PIXEL_RGB888, RAW_PIXEL_GRAYALPHA88 or RAW_PIXEL_GRAY8).

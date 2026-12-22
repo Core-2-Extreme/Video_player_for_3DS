@@ -40,8 +40,8 @@
 
 //Prototypes.
 #if DEF_CONVERTER_SW_ASM_API_ENABLE
-extern void yuv420p_to_rgb565le_asm(const uint8_t* yuv420p, uint8_t* rgb565, uint32_t width, uint32_t height);
-extern void yuv420p_to_rgb888le_asm(const uint8_t* yuv420p, uint8_t* rgb888, uint32_t width, uint32_t height);
+extern void yuv420p_to_rgb565le_asm(const uint8_t* yuv420p, uint8_t* rgb565le, uint32_t width, uint32_t height);
+extern void yuv420p_to_rgb888_asm(const uint8_t* yuv420p, uint8_t* rgb888, uint32_t width, uint32_t height);
 #endif //DEF_CONVERTER_SW_ASM_API_ENABLE
 #if DEF_CONVERTER_HW_API_ENABLE
 static uint32_t Util_converter_y2r_yuv420p(const uint8_t* yuv420p, uint8_t** out, uint16_t width, uint16_t height, bool is_texture_format, bool is_888);
@@ -418,7 +418,7 @@ uint32_t Util_converter_convert_audio(Converter_audio_parameters* parameters)
 #endif //DEF_CONVERTER_SW_FFMPEG_AUDIO_API_ENABLE
 
 #if DEF_CONVERTER_SW_API_ENABLE
-uint32_t Util_converter_yuv420p_to_rgb565le(const uint8_t* yuv420p, uint8_t** rgb565, uint32_t width, uint32_t height)
+uint32_t Util_converter_yuv420p_to_rgb565le(const uint8_t* yuv420p, uint8_t** rgb565le, uint32_t width, uint32_t height)
 {
 	uint32_t index = 0;
 	uint8_t y[4] = { 0, }, u = 0, v = 0, r[4] = { 0, }, g[4] = { 0, }, b[4] = { 0, };
@@ -426,12 +426,12 @@ uint32_t Util_converter_yuv420p_to_rgb565le(const uint8_t* yuv420p, uint8_t** rg
 	const uint8_t* ubase = NULL;
 	const uint8_t* vbase = NULL;
 
-	if(!yuv420p || !rgb565 || width == 0 || height == 0 || width % 2 != 0 || height % 2 != 0)
+	if(!yuv420p || !rgb565le || width == 0 || height == 0 || width % 2 != 0 || height % 2 != 0)
 		goto invalid_arg;
 
-	free(*rgb565);
-	*rgb565 = (uint8_t*)linearAlloc(width * height * 2);
-	if(!*rgb565)
+	free(*rgb565le);
+	*rgb565le = (uint8_t*)linearAlloc(width * height * 2);
+	if(!*rgb565le)
 		goto out_of_memory;
 
 	ybase = yuv420p;
@@ -452,8 +452,8 @@ uint32_t Util_converter_yuv420p_to_rgb565le(const uint8_t* yuv420p, uint8_t** rg
 			b[0] = b[0] >> 3;
 			g[0] = g[0] >> 2;
 			r[0] = r[0] >> 3;
-			(*rgb565)[index++] = (g[0] & 0x07) << 5 | b[0];
-			(*rgb565)[index++] = (g[0] & 0x38) >> 3 | (r[0] & 0x1F) << 3;
+			(*rgb565le)[index++] = (g[0] & 0x07) << 5 | b[0];
+			(*rgb565le)[index++] = (g[0] & 0x38) >> 3 | (r[0] & 0x1F) << 3;
 		}
 	}
 
@@ -466,7 +466,7 @@ uint32_t Util_converter_yuv420p_to_rgb565le(const uint8_t* yuv420p, uint8_t** rg
 	return DEF_ERR_OUT_OF_MEMORY;
 }
 
-uint32_t Util_converter_yuv420p_to_rgb888le(const uint8_t* yuv420p, uint8_t** rgb888, uint32_t width, uint32_t height)
+uint32_t Util_converter_yuv420p_to_bgr888(const uint8_t* yuv420p, uint8_t** bgr888, uint32_t width, uint32_t height)
 {
 	uint32_t index = 0;
 	uint8_t y[4] = { 0, }, u = 0, v = 0;
@@ -474,12 +474,12 @@ uint32_t Util_converter_yuv420p_to_rgb888le(const uint8_t* yuv420p, uint8_t** rg
 	const uint8_t* ubase = NULL;
 	const uint8_t* vbase = NULL;
 
-	if(!yuv420p || !rgb888 || width == 0 || height == 0 || width % 2 != 0 || height % 2 != 0)
+	if(!yuv420p || !bgr888 || width == 0 || height == 0 || width % 2 != 0 || height % 2 != 0)
 		goto invalid_arg;
 
-	free(*rgb888);
-	*rgb888 = (uint8_t*)linearAlloc(width * height * 3);
-	if(!*rgb888)
+	free(*bgr888);
+	*bgr888 = (uint8_t*)linearAlloc(width * height * 3);
+	if(!*bgr888)
 		goto out_of_memory;
 
 	ybase = yuv420p;
@@ -495,9 +495,9 @@ uint32_t Util_converter_yuv420p_to_rgb888le(const uint8_t* yuv420p, uint8_t** rg
 			u = ubase[h / 2 * width / 2 + (w / 2)];
 			v = vbase[h / 2 * width / 2 + (w / 2)];
 
-			(*rgb888)[index++] = YUV2B(y[0], u);
-			(*rgb888)[index++] = YUV2G(y[0], u, v);
-			(*rgb888)[index++] = YUV2R(y[0], v);
+			(*bgr888)[index++] = YUV2B(y[0], u);
+			(*bgr888)[index++] = YUV2G(y[0], u, v);
+			(*bgr888)[index++] = YUV2R(y[0], v);
 		}
 	}
 
@@ -510,26 +510,26 @@ uint32_t Util_converter_yuv420p_to_rgb888le(const uint8_t* yuv420p, uint8_t** rg
 	return DEF_ERR_OUT_OF_MEMORY;
 }
 
-uint32_t Util_converter_rgba8888be_to_rgba8888le(uint8_t* rgba8888, uint32_t width, uint32_t height)
+uint32_t Util_converter_rgba8888_to_abgr8888(uint8_t* rgba_abgr8888, uint32_t width, uint32_t height)
 {
 	uint32_t offset = 0;
 
-	if(!rgba8888 || width == 0 || height == 0)
+	if(!rgba_abgr8888 || width == 0 || height == 0)
 		goto invalid_arg;
 
 	for (uint32_t w = 0; w < width; w++)
 	{
 		for (uint32_t h = 0; h < height; h++)
 		{
-			uint8_t r = rgba8888[offset];
-			uint8_t g = rgba8888[offset + 1];
-			uint8_t b = rgba8888[offset + 2];
-			uint8_t a = rgba8888[offset + 3];
+			uint8_t r = rgba_abgr8888[offset];
+			uint8_t g = rgba_abgr8888[offset + 1];
+			uint8_t b = rgba_abgr8888[offset + 2];
+			uint8_t a = rgba_abgr8888[offset + 3];
 
-			rgba8888[offset] = a;
-			rgba8888[offset + 1] = b;
-			rgba8888[offset + 2] = g;
-			rgba8888[offset + 3] = r;
+			rgba_abgr8888[offset] = a;
+			rgba_abgr8888[offset + 1] = b;
+			rgba_abgr8888[offset + 2] = g;
+			rgba_abgr8888[offset + 3] = r;
 			offset += 4;
 		}
 	}
@@ -540,24 +540,24 @@ uint32_t Util_converter_rgba8888be_to_rgba8888le(uint8_t* rgba8888, uint32_t wid
 	return DEF_ERR_INVALID_ARG;
 }
 
-uint32_t Util_converter_rgb888be_to_rgb888le(uint8_t* rgb888, uint32_t width, uint32_t height)
+uint32_t Util_converter_rgb888_to_bgr888(uint8_t* rgb_bgr888, uint32_t width, uint32_t height)
 {
 	uint32_t offset = 0;
 
-	if(!rgb888 || width == 0 || height == 0)
+	if(!rgb_bgr888 || width == 0 || height == 0)
 		goto invalid_arg;
 
 	for (uint32_t w = 0; w < width; w++)
 	{
 		for (uint32_t h = 0; h < height; h++)
 		{
-			uint8_t r = rgb888[offset];
-			uint8_t g = rgb888[offset + 1];
-			uint8_t b = rgb888[offset + 2];
+			uint8_t r = rgb_bgr888[offset];
+			uint8_t g = rgb_bgr888[offset + 1];
+			uint8_t b = rgb_bgr888[offset + 2];
 
-			rgb888[offset] = b;
-			rgb888[offset + 1] = g;
-			rgb888[offset + 2] = r;
+			rgb_bgr888[offset] = b;
+			rgb_bgr888[offset + 1] = g;
+			rgb_bgr888[offset + 2] = r;
 			offset += 3;
 		}
 	}
@@ -607,17 +607,17 @@ uint32_t Util_converter_rgb888_rotate_90_degree(const uint8_t* rgb888, uint8_t**
 #endif //DEF_CONVERTER_SW_API_ENABLE
 
 #if DEF_CONVERTER_SW_ASM_API_ENABLE
-uint32_t Util_converter_yuv420p_to_rgb565le_asm(const uint8_t* yuv420p, uint8_t** rgb565, uint32_t width, uint32_t height)
+uint32_t Util_converter_yuv420p_to_rgb565le_asm(const uint8_t* yuv420p, uint8_t** rgb565le, uint32_t width, uint32_t height)
 {
-	if(!yuv420p || !rgb565 || width == 0 || height == 0 || width % 2 != 0 || height % 2 != 0)
+	if(!yuv420p || !rgb565le || width == 0 || height == 0 || width % 2 != 0 || height % 2 != 0)
 		goto invalid_arg;
 
-	free(*rgb565);
-	*rgb565 = (uint8_t*)linearAlloc(width * height * 2);
-	if(!*rgb565)
+	free(*rgb565le);
+	*rgb565le = (uint8_t*)linearAlloc(width * height * 2);
+	if(!*rgb565le)
 		goto out_of_memory;
 
-	yuv420p_to_rgb565le_asm(yuv420p, *rgb565, width, height);
+	yuv420p_to_rgb565le_asm(yuv420p, *rgb565le, width, height);
 	return DEF_SUCCESS;
 
 	invalid_arg:
@@ -627,17 +627,17 @@ uint32_t Util_converter_yuv420p_to_rgb565le_asm(const uint8_t* yuv420p, uint8_t*
 	return DEF_ERR_OUT_OF_MEMORY;
 }
 
-uint32_t Util_converter_yuv420p_to_rgb888le_asm(const uint8_t* yuv420p, uint8_t** rgb888, uint32_t width, uint32_t height)
+uint32_t Util_converter_yuv420p_to_bgr888_asm(const uint8_t* yuv420p, uint8_t** bgr888, uint32_t width, uint32_t height)
 {
-	if(!yuv420p || !rgb888 || width == 0 || height == 0 || width % 2 != 0 || height % 2 != 0)
+	if(!yuv420p || !bgr888 || width == 0 || height == 0 || width % 2 != 0 || height % 2 != 0)
 		goto invalid_arg;
 
-	free(*rgb888);
-	*rgb888 = (uint8_t*)linearAlloc(width * height * 3);
-	if(!*rgb888)
+	free(*bgr888);
+	*bgr888 = (uint8_t*)linearAlloc(width * height * 3);
+	if(!*bgr888)
 		goto out_of_memory;
 
-	yuv420p_to_rgb888le_asm(yuv420p, *rgb888, width, height);
+	yuv420p_to_rgb888_asm(yuv420p, *bgr888, width, height);
 	return DEF_SUCCESS;
 
 	invalid_arg:
@@ -673,9 +673,9 @@ uint32_t Util_converter_y2r_init(void)
 	return result;
 }
 
-uint32_t Util_converter_y2r_yuv420p_to_rgb565le(const uint8_t* yuv420p, uint8_t** rgb565, uint16_t width, uint16_t height, bool is_texture_format)
+uint32_t Util_converter_y2r_yuv420p_to_rgb565le(const uint8_t* yuv420p, uint8_t** rgb565le, uint16_t width, uint16_t height, bool is_texture_format)
 {
-	return Util_converter_y2r_yuv420p(yuv420p, rgb565, width, height, is_texture_format, false);
+	return Util_converter_y2r_yuv420p(yuv420p, rgb565le, width, height, is_texture_format, false);
 }
 
 uint32_t Util_converter_y2r_yuv420p_to_bgr888(const uint8_t* yuv420p, uint8_t** bgr888, uint16_t width, uint16_t height, bool is_texture_format)

@@ -492,7 +492,7 @@ void Draw_line(float x_0, float y_0, uint32_t abgr8888_0, float x_1, float y_1, 
 void Draw_frame_ready(void);
 
 /**
- * @brief Ready screen and fill it with abgr8888.
+ * @brief Ready screen and fill it with specified color.
  * Do nothing if draw API is not initialized.
  * @param screen_num (in) Target screen.
  * @param abgr8888 (in) Fill color.

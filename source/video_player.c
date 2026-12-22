@@ -55,8 +55,12 @@
 
 #define OOM_DECODE_RETRY_MAX						(uint8_t)(3)							//Maximum number of decoding retry in case of out of memory.
 #define RAM_TO_KEEP_BASE							(uint32_t)(1000 * 1000 * 6)				//6MB.
-#define HW_DECODER_RAW_IMAGE_SIZE					(uint32_t)(vid_player.video_info[EYE_LEFT].width * vid_player.video_info[EYE_LEFT].height * 2)	//HW decoder always returns raw image in RGB565LE, so number of pixels * 2.
-#define SW_DECODER_RAW_IMAGE_SIZE(index)			(uint32_t)(vid_player.video_info[index].width * vid_player.video_info[index].height * 1.5)		//We are assuming raw image format is YUV420P because it is the most common format, so number of pixels * 1.5.
+
+//HW decoder always returns raw image in RAW_PIXEL_RGB565LE, so number of pixels * 2.
+#define HW_DECODER_RAW_IMAGE_SIZE					(uint32_t)(vid_player.video_info[EYE_LEFT].width * vid_player.video_info[EYE_LEFT].height * 2)
+//We are assuming raw image format is RAW_PIXEL_YUV420P because it is the most common format, so number of pixels * 1.5.
+#define SW_DECODER_RAW_IMAGE_SIZE(index)			(uint32_t)(vid_player.video_info[index].width * vid_player.video_info[index].height * 1.5)
+
 #define HW_DECODER_MAX_PX							(uint32_t)(1920)						//Maximum image width/height that HW decoder supports in px.
 
 #define NUM_OF_THREADS_MIN							(uint8_t)(2)							//Minimum number of threads for multi-threaded decoding.
@@ -6621,7 +6625,7 @@ void Vid_convert_thread(void* arg)
 					//Update current media position.
 					vid_player.media_current_pos = Vid_get_current_media_pos(vid_player.video_current_pos[EYE_LEFT], vid_player.video_current_pos[EYE_RIGHT], vid_player.audio_current_pos);
 
-					//Hardware decoder returns BGR565, so we don't have to convert it.
+					//Hardware decoder returns RAW_PIXEL_RGB565LE, so we don't have to convert it.
 					if(!(vid_player.sub_state & PLAYER_SUB_STATE_HW_DECODING))
 					{
 						if(vid_player.sub_state & PLAYER_SUB_STATE_HW_CONVERSION)//Use hardware color converter.

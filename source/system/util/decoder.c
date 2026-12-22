@@ -2233,7 +2233,7 @@ uint32_t Util_decoder_subtitle_decode(Media_s_data* subtitle_data, uint8_t packe
 				subtitle_data->bitmap_width = util_subtitle_decoder_raw_data[session][packet_index]->rects[i]->w;
 				subtitle_data->bitmap_height = util_subtitle_decoder_raw_data[session][packet_index]->rects[i]->h;
 
-				//Convert to ABGR8888.
+				//Convert to RAW_PIXEL_ABGR8888.
 				for(uint32_t k = 0; k < subtitle_data->bitmap_height; k++)
 				{
 					for(uint32_t s = 0; s < subtitle_data->bitmap_width; s++)
@@ -2486,7 +2486,7 @@ uint32_t Util_decoder_video_get_image(uint8_t** raw_data, double* current_pos, u
 	v_offset = (uint32_t)util_video_decoder_raw_image[session][packet_index][buffer_num]->data[2];
 
 	//Check if the decoded data is in linear format (some decoder return in not linear format).
-	//Currently, only check for YUV420P because it only occurs in h263p afaik.
+	//Currently, only check for AV_PIX_FMT_YUV420P because it only occurs in h263p afaik.
 	if(util_video_decoder_context[session][packet_index]->pix_fmt == AV_PIX_FMT_YUV420P
 	&& (y_offset + y_size != u_offset || u_offset + uv_size != v_offset))
 		is_linear = false;

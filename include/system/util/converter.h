@@ -39,51 +39,51 @@ uint32_t Util_converter_convert_audio(Converter_audio_parameters* parameters);
 #if DEF_CONVERTER_SW_API_ENABLE
 
 /**
- * @brief Convert YUV420P to RGB565LE.
- * @param yuv420p (in) Pointer for yuv420p data.
- * @param rgb565 (out) Pointer for rgb565 data, the pointer will be allocated inside of function.
+ * @brief Convert RAW_PIXEL_YUV420P to RAW_PIXEL_RGB565LE.
+ * @param yuv420p (in) Pointer for RAW_PIXEL_YUV420P data.
+ * @param rgb565le (out) Pointer for RAW_PIXEL_RGB565LE data, the pointer will be allocated inside of function.
  * @param width (in) Picture width.
  * @param height (in) Picture height.
  * @return On success DEF_SUCCESS, on failure DEF_ERR_*.
  * @note Thread safe.
 */
-uint32_t Util_converter_yuv420p_to_rgb565le(const uint8_t* yuv420p, uint8_t** rgb565, uint32_t width, uint32_t height);
+uint32_t Util_converter_yuv420p_to_rgb565le(const uint8_t* yuv420p, uint8_t** rgb565le, uint32_t width, uint32_t height);
 
 /**
- * @brief Convert YUV420P to RGB888LE.
- * @param yuv420p (in) Pointer for yuv420p data.
- * @param rgb888 (out) Pointer for rgb888 data, the pointer will be allocated inside of function.
+ * @brief Convert RAW_PIXEL_YUV420P to RAW_PIXEL_BGR888.
+ * @param yuv420p (in) Pointer for RAW_PIXEL_YUV420P data.
+ * @param bgr888 (out) Pointer for RAW_PIXEL_BGR888 data, the pointer will be allocated inside of function.
  * @param width (in) Picture width.
  * @param height (in) Picture height.
  * @return On success DEF_SUCCESS, on failure DEF_ERR_*.
  * @note Thread safe.
 */
-uint32_t Util_converter_yuv420p_to_rgb888le(const uint8_t* yuv420p, uint8_t** rgb888, uint32_t width, uint32_t height);
+uint32_t Util_converter_yuv420p_to_bgr888(const uint8_t* yuv420p, uint8_t** bgr888, uint32_t width, uint32_t height);
 
 /**
- * @brief Convert RGBA8888BE to RGBA8888LE.
- * @param rgba8888 (in/out) Pointer for rgba888 data.
+ * @brief Convert RAW_PIXEL_RGBA8888 to RAW_PIXEL_ABGR8888.
+ * @param rgba_abgr8888 (in/out) Pointer for RAW_PIXEL_RGBA8888/RAW_PIXEL_ABGR8888 data.
  * @param width (in) Picture width.
  * @param height (in) Picture height.
  * @return On success DEF_SUCCESS, on failure DEF_ERR_*.
  * @note Thread safe.
 */
-uint32_t Util_converter_rgba8888be_to_rgba8888le(uint8_t* rgba8888, uint32_t width, uint32_t height);
+uint32_t Util_converter_rgba8888_to_abgr8888(uint8_t* rgba_abgr8888, uint32_t width, uint32_t height);
 
 /**
- * @brief Convert RGB888BE to RGB888LE.
- * @param rgb888 (in/out) Pointer for rgb888 data.
+ * @brief Convert RAW_PIXEL_RGB888 to RAW_PIXEL_BGR888.
+ * @param rgb_bgr888 (in/out) Pointer for RAW_PIXEL_RGB888/RAW_PIXEL_BGR888 data.
  * @param width (in) Picture width.
  * @param height (in) Picture height.
  * @return On success DEF_SUCCESS, on failure DEF_ERR_*.
  * @note Thread safe.
 */
-uint32_t Util_converter_rgb888be_to_rgb888le(uint8_t* rgb888, uint32_t width, uint32_t height);
+uint32_t Util_converter_rgb888_to_bgr888(uint8_t* rgb_bgr888, uint32_t width, uint32_t height);
 
 /**
- * @brief Rotate (any) RGB888 90 degree.
- * @param rgb888 (in) Pointer for rgb888 data.
- * @param rotated_rgb888 (out) Pointer for rotated_rgb888 data, the pointer will be allocated inside of function.
+ * @brief Rotate RAW_PIXEL_RGB888 90 degree.
+ * @param rgb888 (in) Pointer for RAW_PIXEL_RGB888 data.
+ * @param rotated_rgb888 (out) Pointer for rotated RAW_PIXEL_RGB888 data, the pointer will be allocated inside of function.
  * @param width (in) Picture width.
  * @param height (in) Picture height.
  * @param rotated_width (out) new (after rotated) picture width.
@@ -96,9 +96,9 @@ uint32_t Util_converter_rgb888_rotate_90_degree(const uint8_t* rgb888, uint8_t**
 #else
 
 #define Util_converter_yuv420p_to_rgb565le(...) DEF_ERR_DISABLED
-#define Util_converter_yuv420p_to_rgb888le(...) DEF_ERR_DISABLED
-#define Util_converter_rgba8888be_to_rgba8888le(...) DEF_ERR_DISABLED
-#define Util_converter_rgb888be_to_rgb888le(...) DEF_ERR_DISABLED
+#define Util_converter_yuv420p_to_bgr888(...) DEF_ERR_DISABLED
+#define Util_converter_rgba8888_to_abgr8888(...) DEF_ERR_DISABLED
+#define Util_converter_rgb888_to_bgr888(...) DEF_ERR_DISABLED
 #define Util_converter_rgb888_rotate_90_degree(...) DEF_ERR_DISABLED
 
 #endif //DEF_CONVERTER_SW_API_ENABLE
@@ -106,31 +106,31 @@ uint32_t Util_converter_rgb888_rotate_90_degree(const uint8_t* rgb888, uint8_t**
 #if DEF_CONVERTER_SW_ASM_API_ENABLE
 
 /**
- * @brief Convert YUV420P to RGB888LE (assembly optimized).
- * @param yuv420p (in) Pointer for yuv420p data.
- * @param rgb888 (out) Pointer for rgb888 data, the pointer will be allocated inside of function.
+ * @brief Convert RAW_PIXEL_YUV420P to RAW_PIXEL_RGB565LE (assembly optimized).
+ * @param yuv420p (in) Pointer for RAW_PIXEL_YUV420P data.
+ * @param rgb565le (out) Pointer for RAW_PIXEL_RGB565LE data, the pointer will be allocated inside of function.
  * @param width (in) Picture width.
  * @param height (in) Picture height.
  * @return On success DEF_SUCCESS, on failure DEF_ERR_*.
  * @note Thread safe.
 */
-uint32_t Util_converter_yuv420p_to_rgb888le_asm(const uint8_t* yuv420p, uint8_t** rgb888, uint32_t width, uint32_t height);
+uint32_t Util_converter_yuv420p_to_rgb565le_asm(const uint8_t* yuv420p, uint8_t** rgb565le, uint32_t width, uint32_t height);
 
 /**
- * @brief Convert YUV420P to RGB565LE (assembly optimized).
- * @param yuv420p (in) Pointer for yuv420p data.
- * @param rgb565 (out) Pointer for rgb565 data, the pointer will be allocated inside of function.
+ * @brief Convert RAW_PIXEL_YUV420P to RAW_PIXEL_BGR888 (assembly optimized).
+ * @param yuv420p (in) Pointer for RAW_PIXEL_YUV420P data.
+ * @param bgr888 (out) Pointer for RAW_PIXEL_BGR888 data, the pointer will be allocated inside of function.
  * @param width (in) Picture width.
  * @param height (in) Picture height.
  * @return On success DEF_SUCCESS, on failure DEF_ERR_*.
  * @note Thread safe.
 */
-uint32_t Util_converter_yuv420p_to_rgb565le_asm(const uint8_t* yuv420p, uint8_t** rgb565, uint32_t width, uint32_t height);
+uint32_t Util_converter_yuv420p_to_bgr888_asm(const uint8_t* yuv420p, uint8_t** bgr888, uint32_t width, uint32_t height);
 
 #else
 
-#define Util_converter_yuv420p_to_rgb888le_asm(...) DEF_ERR_DISABLED
 #define Util_converter_yuv420p_to_rgb565le_asm(...) DEF_ERR_DISABLED
+#define Util_converter_yuv420p_to_bgr888_asm(...) DEF_ERR_DISABLED
 
 #endif //DEF_CONVERTER_SW_ASM_API_ENABLE
 
@@ -144,25 +144,25 @@ uint32_t Util_converter_yuv420p_to_rgb565le_asm(const uint8_t* yuv420p, uint8_t*
 uint32_t Util_converter_y2r_init(void);
 
 /**
- * @brief Convert YUV420P to RGB565LE (hardware conversion).
- * @param yuv420p (in) Pointer for yuv420p data.
- * @param rgb565 (out) Pointer for rgb565 data, the pointer will be allocated inside of function.
+ * @brief Convert RAW_PIXEL_YUV420P to RAW_PIXEL_RGB565LE (hardware conversion).
+ * @param yuv420p (in) Pointer for RAW_PIXEL_YUV420P data.
+ * @param rgb565le (out) Pointer for RAW_PIXEL_RGB565LE data, the pointer will be allocated inside of function.
  * @param width (in) Picture width.
  * @param height (in) Picture height.
- * @param texture_format (in) When true, rgb565 data will be outputted as texture format that
+ * @param texture_format (in) When true, RAW_PIXEL_RGB565LE data will be outputted as texture format that
  * can be used for Draw_texture_set_data_direct().
  * @return On success DEF_SUCCESS, on failure DEF_ERR_* or Nintendo API's error.
  * @warning Thread dangerous (untested).
 */
-uint32_t Util_converter_y2r_yuv420p_to_rgb565le(const uint8_t* yuv420p, uint8_t** rgb565, uint16_t width, uint16_t height, bool is_texture_format);
+uint32_t Util_converter_y2r_yuv420p_to_rgb565le(const uint8_t* yuv420p, uint8_t** rgb565le, uint16_t width, uint16_t height, bool is_texture_format);
 
 /**
- * @brief Convert YUV420P to BGR888 (hardware conversion).
- * @param yuv420p (in) Pointer for yuv420p data.
- * @param bgr888 (out) Pointer for bgr888 data, the pointer will be allocated inside of function.
+ * @brief Convert RAW_PIXEL_YUV420P to RAW_PIXEL_BGR888 (hardware conversion).
+ * @param yuv420p (in) Pointer for RAW_PIXEL_YUV420P data.
+ * @param bgr888 (out) Pointer for RAW_PIXEL_BGR888 data, the pointer will be allocated inside of function.
  * @param width (in) Picture width.
  * @param height (in) Picture height.
- * @param texture_format (in) When true, bgr888 data will be outputted as texture format that
+ * @param texture_format (in) When true, RAW_PIXEL_BGR888 data will be outputted as texture format that
  * can be used for Draw_texture_set_data_direct().
  * @return On success DEF_SUCCESS, on failure DEF_ERR_* or Nintendo API's error.
  * @warning Thread dangerous (untested).

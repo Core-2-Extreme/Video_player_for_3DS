@@ -52,10 +52,11 @@ uint32_t Util_decoder_video_init(uint8_t low_resolution, uint8_t num_of_video_tr
  * @brief Initialize a MVD (hardware) video decoder.
  * You need to call Util_decoder_video_init() first, then call this function.
  * @param session (in) Session number.
+ * @param is_bgr888 (in) Whether use RAW_PIXEL_BGR888 instead of RAW_PIXEL_RGB565LE.
  * @return On success DEF_SUCCESS, on failure DEF_ERR_* or Nintendo API's error.
  * @warning Thread dangerous (untested).
 */
-uint32_t Util_decoder_mvd_init(uint8_t session);
+uint32_t Util_decoder_mvd_init(uint8_t session, bool is_bgr888);
 
 /**
  * @brief Initialize a subtitle decoder.
@@ -328,7 +329,7 @@ uint32_t Util_decoder_video_get_image(uint8_t** raw_data, double* current_pos, u
 /**
  * @brief Get raw image.
  * Call it after calling Util_decoder_mvd_decode().
- * @param raw_data (out) Pointer for raw image (RAW_PIXEL_RGB565LE), the pointer will be allocated inside of function.
+ * @param raw_data (out) Pointer for raw image (RAW_PIXEL_RGB565LE or RAW_PIXEL_BGR888), the pointer will be allocated inside of function.
  * @param current_pos (out) Current video pos (in ms).
  * @param width (in) Image width.
  * @param height (in) Image height.

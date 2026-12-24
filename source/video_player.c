@@ -56,8 +56,8 @@
 #define OOM_DECODE_RETRY_MAX						(uint8_t)(3)							//Maximum number of decoding retry in case of out of memory.
 #define RAM_TO_KEEP_BASE							(uint32_t)(1000 * 1000 * 6)				//6MB.
 
-//HW decoder always returns raw image in RAW_PIXEL_RGB565LE, so number of pixels * 2.
-#define HW_DECODER_RAW_IMAGE_SIZE					(uint32_t)(vid_player.video_info[EYE_LEFT].width * vid_player.video_info[EYE_LEFT].height * 2)
+//HW decoder always returns raw image in RAW_PIXEL_RGB565LE or RAW_PIXEL_BGR888, so number of pixels * (2 or 3).
+#define HW_DECODER_RAW_IMAGE_SIZE(is_bgr888)		(uint32_t)(vid_player.video_info[EYE_LEFT].width * vid_player.video_info[EYE_LEFT].height * ((is_bgr888) ? 3 : 2))
 //We are assuming raw image format is RAW_PIXEL_YUV420P because it is the most common format, so number of pixels * 1.5.
 #define SW_DECODER_RAW_IMAGE_SIZE(index)			(uint32_t)(vid_player.video_info[index].width * vid_player.video_info[index].height * 1.5)
 
@@ -73,7 +73,8 @@
 #define SETTINGS_ELEMENTS_V4						(uint8_t)(16)							//Settings file for v1.5.0.
 #define SETTINGS_ELEMENTS_V5						(uint8_t)(17)							//Settings file for v1.5.1, v1.5.2, v1.5.3 and v1.6.0.
 #define SETTINGS_ELEMENTS_V6						(uint8_t)(18)							//Settings file for v1.6.1, v1.7.0 and v1.8.0.
-#define SETTINGS_ELEMENTS_NEWEST					(uint8_t)(SETTINGS_ELEMENTS_V6)			//Number of elements for the newest settings file.
+#define SETTINGS_ELEMENTS_V7						(uint8_t)(19)							//Settings file for v1.9.0.
+#define SETTINGS_ELEMENTS_NEWEST					(uint8_t)(SETTINGS_ELEMENTS_V7)			//Number of elements for the newest settings file.
 
 #define DEBUG_GRAPH_ELEMENTS						(uint16_t)(320)							//Number of debug graph elements.
 #define DEBUG_GRAPH_AVG_SAMPLES						(uint16_t)(90)							//Number of samples to calculate average.
@@ -129,7 +130,7 @@
 
 #define MENU_CONTROLS_Y_OFFSET_MIN					(double)(-230)							//Minimum y offset in controls in px.
 #define MENU_SETTING_0_Y_OFFSET_MIN					(double)(-230)							//Minimum y offset in setting 0 menu in px.
-#define MENU_SETTING_1_Y_OFFSET_MIN					(double)(-130)							//Minimum y offset in setting 1 menu in px.
+#define MENU_SETTING_1_Y_OFFSET_MIN					(double)(-160)							//Minimum y offset in setting 1 menu in px.
 #define MENU_INFO_Y_OFFSET_MIN						(double)(-95)							//Minimum y offset in info menu in px.
 
 #define TIP_SCREEN_BRIGHTNESS_DURATION_MS			(uint64_t)(2500)						//Duration to show screen brightness on top screen when it's changed.
@@ -297,6 +298,10 @@
 #define HID_SE1_MULTI_THREAD_SEL(k)					(bool)(DEF_HID_PHY_PR((k).touch) && DEF_HID_INIT_IN(vid_player.use_multi_threaded_decoding_button, (k)))
 #define HID_SE1_MULTI_THREAD_CFM(k)					(bool)((DEF_HID_PR_EM((k).touch, 1) || DEF_HID_HD((k).touch)) && DEF_HID_INIT_LAST_IN(vid_player.use_multi_threaded_decoding_button, (k)))
 #define HID_SE1_MULTI_THREAD_DESEL(k)				(bool)(DEF_HID_PHY_NP((k).touch))
+//Settings 1: Toggle between RAW_PIXEL_BGR888 mode.
+#define HID_SE1_BGR888_SEL(k)						(bool)(DEF_HID_PHY_PR((k).touch) && DEF_HID_INIT_IN(vid_player.use_bgr888_button, (k)))
+#define HID_SE1_BGR888_CFM(k)						(bool)((DEF_HID_PR_EM((k).touch, 1) || DEF_HID_HD((k).touch)) && DEF_HID_INIT_LAST_IN(vid_player.use_bgr888_button, (k)))
+#define HID_SE1_BGR888_DESEL(k)						(bool)(DEF_HID_PHY_NP((k).touch))
 //Settings 1: Lower resolution.
 #define HID_SE1_LOWER_RESOLUTION_SEL(k)				(bool)(DEF_HID_PHY_PR((k).touch) && DEF_HID_INIT_IN(vid_player.lower_resolution_button, (k)))
 #define HID_SE1_LOWER_RESOLUTION_CFM(k)				(bool)((DEF_HID_PR_EM((k).touch, 1) || DEF_HID_HD((k).touch)) && DEF_HID_INIT_LAST_IN(vid_player.lower_resolution_button, (k)))
@@ -465,6 +470,7 @@ typedef enum
 	MSG_RESTART_PLAYBACK_THRESHOLD,
 	MSG_PROCESSING_VIDEO,
 	MSG_NUM_OF_THREADS,
+	MSG_BGR888,
 
 	MSG_MAX,
 } Vid_msg;
@@ -557,6 +563,7 @@ typedef struct
 	bool use_hw_decoding;							//Whether use hardware decoder if available.
 	bool use_hw_color_conversion;					//Whether use hardware color conversion if available.
 	bool use_multi_threaded_decoding;				//Whether use multi-threaded software decoding if available.
+	bool use_bgr888;								//Whether use RAW_PIXEL_BGR888 instead of RAW_PIXEL_RGB565LE for video drawing.
 	uint8_t lower_resolution;						//Downscale level on supported codecs, 0 = 100% (no downscale), 1 = 50%, 2 = 25%.
 	uint8_t num_of_threads;							//Number of threads to use for multi-threaded software decoding.
 
@@ -678,7 +685,7 @@ typedef struct
 	//Buttons.
 	Draw_image_data select_audio_track_button, texture_filter_button, allow_skip_frames_button, allow_skip_key_frames_button,
 	volume_button, seek_duration_button, use_hw_decoding_button, use_hw_color_conversion_button, use_multi_threaded_decoding_button,
-	lower_resolution_button, decrement_num_of_threads_button, increment_num_of_threads_button, menu_button[MENU_MAX],
+	use_bgr888_button, lower_resolution_button, decrement_num_of_threads_button, increment_num_of_threads_button, menu_button[MENU_MAX],
 	audio_track_ok_button, audio_track_button[DEF_DECODER_MAX_AUDIO_TRACKS], correct_aspect_ratio_button, move_content_button,
 	remember_video_pos_button, show_decode_graph_button, show_color_conversion_graph_button, show_packet_buffer_graph_button,
 	show_raw_video_buffer_graph_button, show_raw_audio_buffer_graph_button, scroll_bar, playback_mode_button, subtitle_track_ok_button,
@@ -927,6 +934,8 @@ void Vid_hid(const Hid_info* key)
 						vid_player.use_hw_color_conversion_button.selected = true;
 					if(HID_SE1_MULTI_THREAD_SEL(*key))
 						vid_player.use_multi_threaded_decoding_button.selected = true;
+					if(HID_SE1_BGR888_SEL(*key))
+						vid_player.use_bgr888_button.selected = true;
 					if(HID_SE1_LOWER_RESOLUTION_SEL(*key))
 						vid_player.lower_resolution_button.selected = true;
 					if(HID_SE1_DECREMENT_THREADS_SEL(*key))
@@ -1282,6 +1291,8 @@ void Vid_hid(const Hid_info* key)
 							vid_player.use_hw_color_conversion = !vid_player.use_hw_color_conversion;
 						else if(HID_SE1_MULTI_THREAD_CFM(*key))//Multi-threaded decoding button.
 							vid_player.use_multi_threaded_decoding = !vid_player.use_multi_threaded_decoding;
+						else if(HID_SE1_BGR888_CFM(*key))//RAW_PIXEL_BGR888 button.
+							vid_player.use_bgr888 = !vid_player.use_bgr888;
 						else if(HID_SE1_LOWER_RESOLUTION_CFM(*key))//Lower video resolution button.
 						{
 							if(vid_player.lower_resolution + 1 > 2)
@@ -1646,6 +1657,8 @@ void Vid_hid(const Hid_info* key)
 		vid_player.use_hw_color_conversion_button.selected = false;
 	if(HID_SE1_MULTI_THREAD_DESEL(*key) || vid_player.is_scroll_mode || vid_player.state != PLAYER_STATE_IDLE)
 		vid_player.use_multi_threaded_decoding_button.selected = false;
+	if(HID_SE1_BGR888_DESEL(*key) || vid_player.is_scroll_mode || vid_player.state != PLAYER_STATE_IDLE)
+		vid_player.use_bgr888_button.selected = false;
 	if(HID_SE1_LOWER_RESOLUTION_DESEL(*key) || vid_player.is_scroll_mode || vid_player.state != PLAYER_STATE_IDLE)
 		vid_player.lower_resolution_button.selected = false;
 	if(HID_SE1_DECREMENT_THREADS_DESEL(*key) || vid_player.is_scroll_mode || vid_player.state != PLAYER_STATE_IDLE)
@@ -2814,6 +2827,23 @@ void Vid_main(void)
 					}
 
 					y_offset += (MENU_SETTING_1_ITEM_HEIGHT + MENU_SETTING_1_ITEM_SPACE_Y);
+					//Use RAW_PIXEL_BGR888 for video drawing.
+					if(IS_Y_IN_BOX(x_offset, MENU_SETTING_1_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_SETTING_1_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
+					{
+						uint32_t temp_color = (vid_player.state != PLAYER_STATE_IDLE ? disabled_color : color);
+						uint32_t temp_back_color = (vid_player.use_bgr888_button.selected ? DEF_DRAW_CYAN : DEF_DRAW_WEAK_CYAN);
+
+						Util_str_format(&format_str, "%s%s", DEF_STR_NEVER_NULL(&vid_msg[MSG_BGR888]), (vid_player.use_bgr888 ? "ON" : "OFF"));
+						Draw_with_background(&format_str, x_offset, y_offset, FONT_SIZE_SETTING_1, temp_color, DRAW_X_ALIGN_LEFT, DRAW_Y_ALIGN_CENTER,
+						MENU_SETTING_1_ITEM_WIDTH, MENU_SETTING_1_ITEM_HEIGHT, DRAW_BACKGROUND_ENTIRE_BOX, &vid_player.use_bgr888_button, temp_back_color);
+					}
+					else
+					{
+						vid_player.use_bgr888_button.x_size = -1;
+						vid_player.use_bgr888_button.y_size = -1;
+					}
+
+					y_offset += (MENU_SETTING_1_ITEM_HEIGHT + MENU_SETTING_1_ITEM_SPACE_Y);
 					//Lower resolution.
 					if(IS_Y_IN_BOX(x_offset, MENU_SETTING_1_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_SETTING_1_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
 					{
@@ -3899,6 +3929,7 @@ static void Vid_init_settings(void)
 	vid_player.use_hw_decoding = true;
 	vid_player.use_hw_color_conversion = true;
 	vid_player.use_multi_threaded_decoding = true;
+	vid_player.use_bgr888 = false;
 	vid_player.lower_resolution = 0;
 	vid_player.num_of_threads = Vid_get_default_num_of_threads();
 }
@@ -4170,6 +4201,7 @@ static uint32_t Vid_load_settings(void)
 	{
 		const uint8_t settings_element_list[] =
 		{
+			SETTINGS_ELEMENTS_V7,
 			SETTINGS_ELEMENTS_V6,
 			SETTINGS_ELEMENTS_V5,
 			SETTINGS_ELEMENTS_V4,
@@ -4213,6 +4245,7 @@ static uint32_t Vid_load_settings(void)
 	vid_player.disable_subtitle = ((settings_valid_until > 15) ? (strtoul(DEF_STR_NEVER_NULL(&out_data[15]), NULL, 10) != 0) : false);
 	vid_player.restart_playback_threshold = ((settings_valid_until > 16) ? (uint16_t)Util_max(strtoul(DEF_STR_NEVER_NULL(&out_data[16]), NULL, 10), 0) : 48);
 	vid_player.num_of_threads = ((settings_valid_until > 17) ? (uint8_t)Util_max(strtoul(DEF_STR_NEVER_NULL(&out_data[17]), NULL, 10), 0) : Vid_get_default_num_of_threads());
+	vid_player.use_bgr888 = ((settings_valid_until > 18) ? (strtoul(DEF_STR_NEVER_NULL(&out_data[18]), NULL, 10) != 0) : false);
 
 	for(uint8_t i = 0; i < DEF_UTIL_ARRAY_NUM_OF_ELEMENTS(out_data); i++)
 		Util_str_free(&out_data[i]);
@@ -4278,6 +4311,7 @@ static uint32_t Vid_save_settings(void)
 	Util_str_format_append(&data, "<15>%" PRIu8 "</15>", vid_player.disable_subtitle);
 	Util_str_format_append(&data, "<16>%" PRIu16 "</16>", vid_player.restart_playback_threshold);
 	Util_str_format_append(&data, "<17>%" PRIu8 "</17>", vid_player.num_of_threads);
+	Util_str_format_append(&data, "<18>%" PRIu8 "</18>", vid_player.use_bgr888);
 
 	DEF_LOG_RESULT_SMART(result, Util_file_save_to_file("vid_settings.txt", DEF_MENU_MAIN_DIR, (uint8_t*)data.buffer, data.capacity, true), (result == DEF_SUCCESS), result);
 
@@ -4305,6 +4339,7 @@ static void Vid_log_settings(void)
 	DEF_LOG_BOOL(vid_player.disable_subtitle);
 	DEF_LOG_UINT(vid_player.restart_playback_threshold);
 	DEF_LOG_UINT(vid_player.num_of_threads);
+	DEF_LOG_BOOL(vid_player.use_bgr888);
 }
 
 void frame_worker_thread_start(const void* frame_handle)
@@ -4418,6 +4453,7 @@ void Vid_init_thread(void* arg)
 	vid_player.use_hw_decoding_button = Draw_get_empty_image();
 	vid_player.use_hw_color_conversion_button = Draw_get_empty_image();
 	vid_player.use_multi_threaded_decoding_button = Draw_get_empty_image();
+	vid_player.use_bgr888_button = Draw_get_empty_image();
 	vid_player.lower_resolution_button = Draw_get_empty_image();
 	vid_player.decrement_num_of_threads_button = Draw_get_empty_image();
 	vid_player.increment_num_of_threads_button = Draw_get_empty_image();
@@ -4457,6 +4493,7 @@ void Vid_init_thread(void* arg)
 	Util_watch_add(WATCH_HANDLE_VIDEO_PLAYER, &vid_player.use_hw_decoding, sizeof(vid_player.use_hw_decoding));
 	Util_watch_add(WATCH_HANDLE_VIDEO_PLAYER, &vid_player.use_hw_color_conversion, sizeof(vid_player.use_hw_color_conversion));
 	Util_watch_add(WATCH_HANDLE_VIDEO_PLAYER, &vid_player.use_multi_threaded_decoding, sizeof(vid_player.use_multi_threaded_decoding));
+	Util_watch_add(WATCH_HANDLE_VIDEO_PLAYER, &vid_player.use_bgr888, sizeof(vid_player.use_bgr888));
 
 	Util_watch_add(WATCH_HANDLE_VIDEO_PLAYER, &vid_player.use_linear_texture_filter, sizeof(vid_player.use_linear_texture_filter));
 	Util_watch_add(WATCH_HANDLE_VIDEO_PLAYER, &vid_player.allow_skip_frames, sizeof(vid_player.allow_skip_frames));
@@ -4509,6 +4546,7 @@ void Vid_init_thread(void* arg)
 	Util_watch_add(WATCH_HANDLE_VIDEO_PLAYER, &vid_player.use_hw_decoding_button.selected, sizeof(vid_player.use_hw_decoding_button.selected));
 	Util_watch_add(WATCH_HANDLE_VIDEO_PLAYER, &vid_player.use_hw_color_conversion_button.selected, sizeof(vid_player.use_hw_color_conversion_button.selected));
 	Util_watch_add(WATCH_HANDLE_VIDEO_PLAYER, &vid_player.use_multi_threaded_decoding_button.selected, sizeof(vid_player.use_multi_threaded_decoding_button.selected));
+	Util_watch_add(WATCH_HANDLE_VIDEO_PLAYER, &vid_player.use_bgr888_button.selected, sizeof(vid_player.use_bgr888_button.selected));
 	Util_watch_add(WATCH_HANDLE_VIDEO_PLAYER, &vid_player.lower_resolution_button.selected, sizeof(vid_player.lower_resolution_button.selected));
 	Util_watch_add(WATCH_HANDLE_VIDEO_PLAYER, &vid_player.decrement_num_of_threads_button.selected, sizeof(vid_player.decrement_num_of_threads_button.selected));
 	Util_watch_add(WATCH_HANDLE_VIDEO_PLAYER, &vid_player.increment_num_of_threads_button.selected, sizeof(vid_player.increment_num_of_threads_button.selected));
@@ -4622,6 +4660,7 @@ void Vid_exit_thread(void* arg)
 	Util_watch_remove(WATCH_HANDLE_VIDEO_PLAYER, &vid_player.use_hw_decoding);
 	Util_watch_remove(WATCH_HANDLE_VIDEO_PLAYER, &vid_player.use_hw_color_conversion);
 	Util_watch_remove(WATCH_HANDLE_VIDEO_PLAYER, &vid_player.use_multi_threaded_decoding);
+	Util_watch_remove(WATCH_HANDLE_VIDEO_PLAYER, &vid_player.use_bgr888);
 
 	Util_watch_remove(WATCH_HANDLE_VIDEO_PLAYER, &vid_player.use_linear_texture_filter);
 	Util_watch_remove(WATCH_HANDLE_VIDEO_PLAYER, &vid_player.allow_skip_frames);
@@ -4674,6 +4713,7 @@ void Vid_exit_thread(void* arg)
 	Util_watch_remove(WATCH_HANDLE_VIDEO_PLAYER, &vid_player.use_hw_decoding_button.selected);
 	Util_watch_remove(WATCH_HANDLE_VIDEO_PLAYER, &vid_player.use_hw_color_conversion_button.selected);
 	Util_watch_remove(WATCH_HANDLE_VIDEO_PLAYER, &vid_player.use_multi_threaded_decoding_button.selected);
+	Util_watch_remove(WATCH_HANDLE_VIDEO_PLAYER, &vid_player.use_bgr888_button.selected);
 	Util_watch_remove(WATCH_HANDLE_VIDEO_PLAYER, &vid_player.lower_resolution_button.selected);
 	Util_watch_remove(WATCH_HANDLE_VIDEO_PLAYER, &vid_player.decrement_num_of_threads_button.selected);
 	Util_watch_remove(WATCH_HANDLE_VIDEO_PLAYER, &vid_player.increment_num_of_threads_button.selected);
@@ -4897,6 +4937,7 @@ void Vid_decode_thread(void* arg)
 							if(result == DEF_SUCCESS)
 							{
 								Sem_state state = { 0, };
+								Raw_pixel pixel_format = (vid_player.use_bgr888 ? RAW_PIXEL_BGR888 : RAW_PIXEL_RGB565LE);
 
 								Sem_get_state(&state);
 
@@ -4934,7 +4975,7 @@ void Vid_decode_thread(void* arg)
 									//We can use HW decoding for this video.
 									vid_player.sub_state = (Vid_player_sub_state)(vid_player.sub_state | PLAYER_SUB_STATE_HW_DECODING);
 
-									DEF_LOG_RESULT_SMART(result, Util_decoder_mvd_init(DEF_VID_DECODER_SESSION_ID), (result == DEF_SUCCESS), result);
+									DEF_LOG_RESULT_SMART(result, Util_decoder_mvd_init(DEF_VID_DECODER_SESSION_ID, vid_player.use_bgr888), (result == DEF_SUCCESS), result);
 									if(result != DEF_SUCCESS)
 									{
 										Util_err_set_error_message(Util_err_get_error_msg(result), "Couldn't initialize HW video decoder!!!!!", DEF_LOG_GET_FUNCTION_NAME(), result);
@@ -4961,7 +5002,7 @@ void Vid_decode_thread(void* arg)
 									for(uint8_t k = 0; k < num_of_video_tracks; k++)
 									{
 										Util_sync_lock(&vid_player.texture_init_free_lock, UINT64_MAX);
-										result = Draw_large_texture_init(&vid_player.large_image[i][k], vid_player.video_info[k].codec_width, vid_player.video_info[k].codec_height, RAW_PIXEL_RGB565LE);
+										result = Draw_large_texture_init(&vid_player.large_image[i][k], vid_player.video_info[k].codec_width, vid_player.video_info[k].codec_height, pixel_format);
 										Util_sync_unlock(&vid_player.texture_init_free_lock);
 
 										if(result != DEF_SUCCESS)
@@ -5465,7 +5506,7 @@ void Vid_decode_thread(void* arg)
 					uint32_t raw_image_size = 0;
 
 					if(vid_player.sub_state & PLAYER_SUB_STATE_HW_DECODING)//Hardware decoder only supports 1 track at a time.
-						raw_image_size = HW_DECODER_RAW_IMAGE_SIZE;
+						raw_image_size = HW_DECODER_RAW_IMAGE_SIZE(vid_player.use_bgr888);
 					else
 					{
 						for(uint8_t i = 0; i < vid_player.num_of_video_tracks; i++)
@@ -5633,7 +5674,7 @@ void Vid_decode_thread(void* arg)
 			//ram_to_keep_base + (raw image size * (1 + num_of_threads)) for software decoding.
 			if(vid_player.sub_state & PLAYER_SUB_STATE_HW_DECODING)//Hardware decoder only supports 1 track at a time.
 			{
-				required_free_ram = (vid_player.ram_to_keep_base + (HW_DECODER_RAW_IMAGE_SIZE * 2));
+				required_free_ram = (vid_player.ram_to_keep_base + (HW_DECODER_RAW_IMAGE_SIZE(vid_player.use_bgr888) * 2));
 				num_of_video_buffers = Util_decoder_mvd_get_available_raw_image_num(DEF_VID_DECODER_SESSION_ID);
 			}
 			else
@@ -5908,7 +5949,7 @@ void Vid_decode_thread(void* arg)
 									//Change volume.
 									if(vid_player.volume != 100)
 									{
-										for(uint32_t i = 0; i < (parameters.out_samples * parameters.out_ch * 2); i += 2)
+										for(uint32_t i = 0; i < (parameters.out_samples * parameters.out_ch * sizeof(uint16_t)); i += 2)
 										{
 											int32_t sample = (*((int16_t*)(&parameters.converted[i])) * ((double)vid_player.volume / 100));
 
@@ -5935,7 +5976,7 @@ void Vid_decode_thread(void* arg)
 									//Add audio to speaker buffer, wait up to 250ms.
 									for(uint8_t i = 0; i < 125; i++)
 									{
-										result = Util_speaker_add_buffer(DEF_VID_SPEAKER_SESSION_ID, parameters.converted, (parameters.out_samples * parameters.out_ch * 2));
+										result = Util_speaker_add_buffer(DEF_VID_SPEAKER_SESSION_ID, parameters.converted, (parameters.out_samples * parameters.out_ch * sizeof(uint16_t)));
 										if(result != DEF_ERR_TRY_AGAIN)
 											break;
 
@@ -6625,11 +6666,16 @@ void Vid_convert_thread(void* arg)
 					//Update current media position.
 					vid_player.media_current_pos = Vid_get_current_media_pos(vid_player.video_current_pos[EYE_LEFT], vid_player.video_current_pos[EYE_RIGHT], vid_player.audio_current_pos);
 
-					//Hardware decoder returns RAW_PIXEL_RGB565LE, so we don't have to convert it.
+					//Hardware decoder returns RAW_PIXEL_BGR888 or RAW_PIXEL_RGB565LE, so we don't have to convert it.
 					if(!(vid_player.sub_state & PLAYER_SUB_STATE_HW_DECODING))
 					{
 						if(vid_player.sub_state & PLAYER_SUB_STATE_HW_CONVERSION)//Use hardware color converter.
-							result = Util_converter_y2r_yuv420p_to_rgb565le(yuv_video, &video, width, height, true);
+						{
+							if(vid_player.use_bgr888)
+								result = Util_converter_y2r_yuv420p_to_bgr888(yuv_video, &video, width, height, true);
+							else
+								result = Util_converter_y2r_yuv420p_to_rgb565le(yuv_video, &video, width, height, true);
+						}
 						else//Use software color converter.
 						{
 							Converter_color_parameters color_converter_parameters = { 0, };
@@ -6640,7 +6686,7 @@ void Vid_convert_thread(void* arg)
 							color_converter_parameters.in_color_format = vid_player.video_info[packet_index].pixel_format;
 							color_converter_parameters.out_width = width;
 							color_converter_parameters.out_height = height;
-							color_converter_parameters.out_color_format = RAW_PIXEL_RGB565LE;
+							color_converter_parameters.out_color_format = (vid_player.use_bgr888 ? RAW_PIXEL_BGR888 : RAW_PIXEL_RGB565LE);
 							result = Util_converter_convert_color(&color_converter_parameters);
 							video = color_converter_parameters.converted;
 						}
@@ -6669,7 +6715,12 @@ void Vid_convert_thread(void* arg)
 					else
 					{
 						if(vid_player.sub_state & PLAYER_SUB_STATE_HW_CONVERSION)
-							DEF_LOG_RESULT(Util_converter_y2r_yuv420p_to_rgb565le, false, result);
+						{
+							if(vid_player.use_bgr888)
+								DEF_LOG_RESULT(Util_converter_y2r_yuv420p_to_bgr888, false, result);
+							else
+								DEF_LOG_RESULT(Util_converter_y2r_yuv420p_to_rgb565le, false, result);
+						}
 						else
 							DEF_LOG_RESULT(Util_converter_convert_color, false, result);
 					}

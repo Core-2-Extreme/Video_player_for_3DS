@@ -43,3 +43,4 @@ modul ecran mare</12>
 <39>Restart playback threshold: %d</39>
 <40>Processing video...</40>
 <41>Number of threads: %d</41>
+<42>Use BGR888: </42>

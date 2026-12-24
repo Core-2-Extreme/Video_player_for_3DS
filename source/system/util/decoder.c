@@ -27,7 +27,8 @@
 #endif //DEF_DECODER_IMAGE_API_ENABLE
 
 //Defines.
-//N/A.
+//https://www.3dbrew.org/wiki/MVD_Services
+#define MVD_OUTPUT_ABGR8888		(MVDSTD_OutputFormat)(0x00041002)
 
 //Typedefs.
 //N/A.
@@ -77,6 +78,7 @@ static bool util_mvd_video_decoder_init = false;
 static bool util_mvd_video_decoder_changeable_buffer_size = false;
 static bool util_mvd_video_decoder_first = false;
 static bool util_mvd_video_decoder_should_skip_process_nal_unit = false;
+static bool util_mvd_video_decoder_bgr888 = false;
 static uint8_t util_mvd_video_decoder_current_cached_pts_index = 0;
 static uint8_t util_mvd_video_decoder_next_cached_pts_index = 0;
 static uint8_t* util_mvd_video_decoder_packet = NULL;
@@ -104,7 +106,7 @@ static uint16_t util_decoder_available_cache_packet[DEF_DECODER_MAX_SESSIONS] = 
 static uint16_t util_decoder_cache_packet_ready_index[DEF_DECODER_MAX_SESSIONS] = { 0, };
 static uint16_t util_decoder_cache_packet_current_index[DEF_DECODER_MAX_SESSIONS] = { 0, };
 static LightLock util_decoder_cache_packet_mutex[DEF_DECODER_MAX_SESSIONS] = { 0, };
-static MVDSTD_Config util_decoder_mvd_config = { .input_type = MVD_INPUT_H264, .output_type = MVD_OUTPUT_RGB565, 0, };
+static MVDSTD_Config util_decoder_mvd_config = { 0, };
 static AVPacket* util_decoder_cache_packet[DEF_DECODER_MAX_SESSIONS][DEF_DECODER_MAX_CACHE_PACKETS] = { 0, };
 static AVFormatContext* util_decoder_format_context[DEF_DECODER_MAX_SESSIONS] = { 0, };
 
@@ -766,12 +768,14 @@ uint32_t Util_decoder_video_init(uint8_t low_resolution, uint8_t num_of_video_tr
 	return DEF_ERR_FFMPEG_RETURNED_NOT_SUCCESS;
 }
 
-uint32_t Util_decoder_mvd_init(uint8_t session)
+uint32_t Util_decoder_mvd_init(uint8_t session, bool is_bgr888)
 {
 	uint32_t width = 0;
 	uint32_t height = 0;
 	uint32_t size = 0;
 	uint32_t result = DEF_ERR_OTHER;
+	//HW decoder doesn't support RAW_PIXEL_BGR888, so use RAW_PIXEL_ABGR8888 instead.
+	MVDSTD_OutputFormat format = (is_bgr888 ? MVD_OUTPUT_ABGR8888 : MVD_OUTPUT_BGR565);
 	MVDSTD_CalculateWorkBufSizeConfig config = { 0, };
 
 	if(session >= DEF_DECODER_MAX_SESSIONS)
@@ -796,6 +800,7 @@ uint32_t Util_decoder_mvd_init(uint8_t session)
 	util_mvd_video_decoder_raw_image_ready_index[session] = 0;
 	util_mvd_video_decoder_available_raw_image[session] = 0;
 	util_mvd_video_decoder_should_skip_process_nal_unit = false;
+	util_mvd_video_decoder_bgr888 = is_bgr888;
 
 	util_mvd_video_decoder_packet_size = (1000 * 256);
 	util_mvd_video_decoder_packet = (uint8_t*)linearAlloc(util_mvd_video_decoder_packet_size);
@@ -853,7 +858,7 @@ uint32_t Util_decoder_mvd_init(uint8_t session)
 	}
 
 	DEF_LOG_FORMAT("%fMB (%" PRIu32 "B)", (size / 1000.0 / 1000.0), size);
-	result = mvdstdInit(MVDMODE_VIDEOPROCESSING, MVD_INPUT_H264, MVD_OUTPUT_BGR565, size, NULL);
+	result = mvdstdInit(MVDMODE_VIDEOPROCESSING, MVD_INPUT_H264, format, size, NULL);
 	if(result != DEF_SUCCESS)
 	{
 		DEF_LOG_RESULT(mvdstdInit, false, result);
@@ -1858,6 +1863,7 @@ uint32_t Util_decoder_mvd_decode(uint8_t session)
 {
 	bool got_a_frame = false;
 	bool got_a_frame_after_processing_nal_unit = false;
+	uint8_t pixel_size = 0;
 	uint32_t offset = 0;
 	uint32_t source_offset = 0;
 	uint32_t size = 0;
@@ -1885,6 +1891,8 @@ uint32_t Util_decoder_mvd_decode(uint8_t session)
 		goto try_again;
 	}
 
+	//HW decoder doesn't support RAW_PIXEL_BGR888, so use RAW_PIXEL_ABGR8888 or RAW_PIXEL_RGB565LE for decoding.
+	pixel_size = (util_mvd_video_decoder_bgr888 ? 4 : 2);
 	buffer_num = util_mvd_video_decoder_raw_image_current_index[session];
 	width = util_video_decoder_context[session][0]->width;
 	height = util_video_decoder_context[session][0]->height;
@@ -1900,7 +1908,7 @@ uint32_t Util_decoder_mvd_decode(uint8_t session)
 		goto ffmpeg_api_failed;
 	}
 
-	util_mvd_video_decoder_raw_image[session][buffer_num]->data[0] = (uint8_t*)linearAlloc(width * height * 2);
+	util_mvd_video_decoder_raw_image[session][buffer_num]->data[0] = (uint8_t*)linearAlloc(width * height * pixel_size);
 	if(!util_mvd_video_decoder_raw_image[session][buffer_num]->data[0])
 		goto out_of_linear_memory;
 
@@ -1986,9 +1994,9 @@ uint32_t Util_decoder_mvd_decode(uint8_t session)
 	//Set 0x11 to top-left, top-right, bottom-left and bottom-right then check them later.
 	//For more information, see: https://gbatemp.net/threads/release-video-player-for-3ds.586094/page-20#post-9915780
 	util_mvd_video_decoder_raw_image[session][buffer_num]->data[0][0] = 0x11;
-	util_mvd_video_decoder_raw_image[session][buffer_num]->data[0][(width * 2 - 1)] = 0x11;
-	util_mvd_video_decoder_raw_image[session][buffer_num]->data[0][((width * height * 2) - (width * 2))] = 0x11;
-	util_mvd_video_decoder_raw_image[session][buffer_num]->data[0][(width * height * 2 - 1)] = 0x11;
+	util_mvd_video_decoder_raw_image[session][buffer_num]->data[0][(width * pixel_size) - 1] = 0x11;
+	util_mvd_video_decoder_raw_image[session][buffer_num]->data[0][(width * height * pixel_size) - (width * pixel_size)] = 0x11;
+	util_mvd_video_decoder_raw_image[session][buffer_num]->data[0][(width * height * pixel_size) - 1] = 0x11;
 
 	// DEF_LOG_STRING("-------------------------------");
 
@@ -2015,9 +2023,9 @@ uint32_t Util_decoder_mvd_decode(uint8_t session)
 
 		//If any of them got changed, it means MVD service wrote the frame data to the buffer.
 		if(util_mvd_video_decoder_raw_image[session][buffer_num]->data[0][0] != 0x11
-		|| util_mvd_video_decoder_raw_image[session][buffer_num]->data[0][(width * 2 - 1)] != 0x11
-		|| util_mvd_video_decoder_raw_image[session][buffer_num]->data[0][((width * height * 2) - (width * 2))] != 0x11
-		|| util_mvd_video_decoder_raw_image[session][buffer_num]->data[0][(width * height * 2 - 1)] != 0x11)
+		|| util_mvd_video_decoder_raw_image[session][buffer_num]->data[0][(width * pixel_size) - 1] != 0x11
+		|| util_mvd_video_decoder_raw_image[session][buffer_num]->data[0][(width * height * pixel_size) - (width * pixel_size)] != 0x11
+		|| util_mvd_video_decoder_raw_image[session][buffer_num]->data[0][(width * height * pixel_size) - 1] != 0x11)
 		{
 			// DEF_LOG_STRING("got a frame after mvdstdProcessVideoFrame()");
 			got_a_frame = true;
@@ -2046,9 +2054,9 @@ uint32_t Util_decoder_mvd_decode(uint8_t session)
 
 			//If any of them got changed, it means MVD service wrote the frame data to the buffer.
 			if(util_mvd_video_decoder_raw_image[session][buffer_num]->data[0][0] != 0x11
-			|| util_mvd_video_decoder_raw_image[session][buffer_num]->data[0][(width * 2 - 1)] != 0x11
-			|| util_mvd_video_decoder_raw_image[session][buffer_num]->data[0][((width * height * 2) - (width * 2))] != 0x11
-			|| util_mvd_video_decoder_raw_image[session][buffer_num]->data[0][(width * height * 2 - 1)] != 0x11)
+			|| util_mvd_video_decoder_raw_image[session][buffer_num]->data[0][(width * pixel_size) - 1] != 0x11
+			|| util_mvd_video_decoder_raw_image[session][buffer_num]->data[0][(width * height * pixel_size) - (width * pixel_size)] != 0x11
+			|| util_mvd_video_decoder_raw_image[session][buffer_num]->data[0][(width * height * pixel_size) - 1] != 0x11)
 			{
 				// DEF_LOG_STRING("got a frame after mvdstdRenderVideoFrame()");
 				result = MVD_STATUS_OK;
@@ -2503,8 +2511,6 @@ uint32_t Util_decoder_video_get_image(uint8_t** raw_data, double* current_pos, u
 			svcWaitSynchronization(dma_handle[0], INT64_MAX);
 
 		svcCloseHandle(dma_handle[0]);
-
-		svcFlushProcessDataCache(CUR_PROCESS_HANDLE, (uint32_t)*raw_data, cpy_size);
 	}
 	else
 	{
@@ -2524,8 +2530,6 @@ uint32_t Util_decoder_video_get_image(uint8_t** raw_data, double* current_pos, u
 
 			svcCloseHandle(dma_handle[i]);
 		}
-
-		svcFlushProcessDataCache(CUR_PROCESS_HANDLE, (uint32_t)*raw_data, cpy_size);
 	}
 #else
 	if(is_linear)
@@ -2537,6 +2541,7 @@ uint32_t Util_decoder_video_get_image(uint8_t** raw_data, double* current_pos, u
 		memcpy_asm(&((*raw_data)[y_size + uv_size]), util_video_decoder_raw_image[session][packet_index][buffer_num]->data[2], uv_size);
 	}
 #endif //DEF_DECODER_DMA_ENABLE
+	svcFlushProcessDataCache(CUR_PROCESS_HANDLE, (uint32_t)*raw_data, cpy_size);
 
 	av_frame_free(&util_video_decoder_raw_image[session][packet_index][buffer_num]);
 
@@ -2589,9 +2594,12 @@ uint32_t Util_decoder_mvd_get_image(uint8_t** raw_data, double* current_pos, uin
 		goto try_again;
 	}
 
+	//HW decoder doesn't support RAW_PIXEL_BGR888, so convert RAW_PIXEL_ABGR8888 to RAW_PIXEL_BGR888 or just output RAW_PIXEL_RGB565LE.
+	cpy_size = (width * height * (util_mvd_video_decoder_bgr888 ? 3 : 2));
+
 	free(*raw_data);
 	*raw_data = NULL;
-	*raw_data = (uint8_t*)linearAlloc(width * height * 2);
+	*raw_data = (uint8_t*)linearAlloc(cpy_size);
 	if(!*raw_data)
 		goto out_of_memory;
 
@@ -2607,22 +2615,41 @@ uint32_t Util_decoder_mvd_get_image(uint8_t** raw_data, double* current_pos, uin
 	else if(framerate != 0.0)
 		*current_pos = current_frame * (1000 / framerate);//Calc frame pos.
 
-	cpy_size = (width * height * 2);
+	if(util_mvd_video_decoder_bgr888)
+	{
+		uint8_t* src = util_mvd_video_decoder_raw_image[session][buffer_num]->data[0];
+		uint32_t dst_offset = 0;
+		uint32_t src_offset = 0;
 
+		//Convert RAW_PIXEL_ABGR8888 to RAW_PIXEL_BGR888
+		for(uint32_t i = 0; i < width; i++)
+		{
+			for(uint32_t k = 0; k < height; k++)
+			{
+				src_offset++;//Skip A.
+				(*raw_data)[dst_offset++] = src[src_offset++];//B.
+				(*raw_data)[dst_offset++] = src[src_offset++];//G.
+				(*raw_data)[dst_offset++] = src[src_offset++];//R.
+			}
+		}
+	}
+	else
+	{
 #if DEF_DECODER_DMA_ENABLE
-	svcFlushProcessDataCache(CUR_PROCESS_HANDLE, (uint32_t)util_mvd_video_decoder_raw_image[session][buffer_num]->data[0], cpy_size);
+		svcFlushProcessDataCache(CUR_PROCESS_HANDLE, (uint32_t)util_mvd_video_decoder_raw_image[session][buffer_num]->data[0], cpy_size);
 
-	dmaConfigInitDefault(&dma_config);
-	dma_result = svcStartInterProcessDma(&dma_handle, CUR_PROCESS_HANDLE, (uint32_t)*raw_data, CUR_PROCESS_HANDLE, (uint32_t)util_mvd_video_decoder_raw_image[session][buffer_num]->data[0], cpy_size, &dma_config);
+		dmaConfigInitDefault(&dma_config);
+		dma_result = svcStartInterProcessDma(&dma_handle, CUR_PROCESS_HANDLE, (uint32_t)*raw_data, CUR_PROCESS_HANDLE, (uint32_t)util_mvd_video_decoder_raw_image[session][buffer_num]->data[0], cpy_size, &dma_config);
 
-	if(dma_result == DEF_SUCCESS)
-		svcWaitSynchronization(dma_handle, INT64_MAX);
+		if(dma_result == DEF_SUCCESS)
+			svcWaitSynchronization(dma_handle, INT64_MAX);
 
-	svcCloseHandle(dma_handle);
-	svcFlushProcessDataCache(CUR_PROCESS_HANDLE, (uint32_t)*raw_data, cpy_size);
+		svcCloseHandle(dma_handle);
 #else
-	memcpy_asm(*raw_data, util_mvd_video_decoder_raw_image[session][buffer_num]->data[0], cpy_size);
+		memcpy_asm(*raw_data, util_mvd_video_decoder_raw_image[session][buffer_num]->data[0], cpy_size);
 #endif //DEF_DECODER_DMA_ENABLE
+	}
+	svcFlushProcessDataCache(CUR_PROCESS_HANDLE, (uint32_t)*raw_data, cpy_size);
 
 	buffer_num = util_mvd_video_decoder_raw_image_ready_index[session];
 

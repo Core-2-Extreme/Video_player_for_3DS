@@ -92,6 +92,7 @@ DEF_LOG_ENUM_DEBUG
 extern void memcpy_asm(uint8_t*, uint8_t*, uint32_t);
 static inline uint32_t Draw_convert_to_pos(uint32_t height, uint32_t width, uint32_t img_height, uint32_t img_width, uint8_t pixel_size);
 static uint32_t Draw_get_min_texture_size(uint32_t width_or_height);
+uint32_t Draw_load_texture_internal(const char* file_path, uint32_t sheet_map_num, C2D_Image return_image[], uint32_t start_num, uint32_t num_of_array);
 static bool Draw_apply_crop(Tex3DS_SubTexture* sub_texture, float texture_width, float texture_height, float x_start, float x_end, float y_start, float y_end);
 static void Draw_internal(const char* text, float x, float y, float base_size, float x_scale, float y_scale, float x_space_scale,
 float y_space_scale, uint32_t abgr8888, Draw_text_align_x x_align, Draw_text_align_y y_align, float box_size_x,
@@ -182,46 +183,46 @@ uint32_t Draw_init(bool wide, bool _3d)
 
 	osTickCounterStart(&util_draw_frame_time_stopwatch);
 
-	result = Draw_load_texture("romfs:/gfx/draw/wifi_signal.t3x", 0, texture_cache, 0, 9);
+	result = Draw_load_texture_internal("romfs:/gfx/draw/wifi_signal.t3x", 0, texture_cache, 0, 9);
 	if(result != DEF_SUCCESS)
 	{
-		DEF_LOG_RESULT(Draw_load_texture, false, result);
+		DEF_LOG_RESULT(Draw_load_texture_internal, false, result);
 		goto error_other;
 	}
 	for(uint8_t i = 0; i < DEF_UTIL_ARRAY_NUM_OF_ELEMENTS(util_draw_wifi_icon_image); i++)
 		util_draw_wifi_icon_image[i].c2d = texture_cache[i];
 
-	result = Draw_load_texture("romfs:/gfx/draw/battery_level.t3x", 1, texture_cache, 0, 21);
+	result = Draw_load_texture_internal("romfs:/gfx/draw/battery_level.t3x", 1, texture_cache, 0, 21);
 	if(result != DEF_SUCCESS)
 	{
-		DEF_LOG_RESULT(Draw_load_texture, false, result);
+		DEF_LOG_RESULT(Draw_load_texture_internal, false, result);
 		goto error_other;
 	}
 	for(uint8_t i = 0; i < DEF_UTIL_ARRAY_NUM_OF_ELEMENTS(util_draw_battery_level_icon_image); i++)
 		util_draw_battery_level_icon_image[i].c2d = texture_cache[i];
 
-	result = Draw_load_texture("romfs:/gfx/draw/battery_charge.t3x", 2, texture_cache, 0, 1);
+	result = Draw_load_texture_internal("romfs:/gfx/draw/battery_charge.t3x", 2, texture_cache, 0, 1);
 	if(result != DEF_SUCCESS)
 	{
-		DEF_LOG_RESULT(Draw_load_texture, false, result);
+		DEF_LOG_RESULT(Draw_load_texture_internal, false, result);
 		goto error_other;
 	}
 	for(uint8_t i = 0; i < DEF_UTIL_ARRAY_NUM_OF_ELEMENTS(util_draw_battery_charge_icon_image); i++)
 		util_draw_battery_charge_icon_image[i].c2d = texture_cache[i];
 
-	result = Draw_load_texture("romfs:/gfx/draw/eco.t3x", 3, texture_cache, 0, 2);
+	result = Draw_load_texture_internal("romfs:/gfx/draw/eco.t3x", 3, texture_cache, 0, 2);
 	if(result != DEF_SUCCESS)
 	{
-		DEF_LOG_RESULT(Draw_load_texture, false, result);
+		DEF_LOG_RESULT(Draw_load_texture_internal, false, result);
 		goto error_other;
 	}
 	for(uint8_t i = 0; i < DEF_UTIL_ARRAY_NUM_OF_ELEMENTS(util_draw_eco_image); i++)
 		util_draw_eco_image[i].c2d = texture_cache[i];
 
-	result = Draw_load_texture("romfs:/gfx/draw/square.t3x", 4, texture_cache, 0, 1);
+	result = Draw_load_texture_internal("romfs:/gfx/draw/square.t3x", 4, texture_cache, 0, 1);
 	if(result != DEF_SUCCESS)
 	{
-		DEF_LOG_RESULT(Draw_load_texture, false, result);
+		DEF_LOG_RESULT(Draw_load_texture_internal, false, result);
 		goto error_other;
 	}
 
@@ -1037,38 +1038,13 @@ uint32_t Draw_get_free_sheet_num(void)
 
 uint32_t Draw_load_texture(const char* file_path, uint32_t sheet_map_num, C2D_Image return_image[], uint32_t start_num, uint32_t num_of_array)
 {
-	size_t num_of_images = 0;
+	if(!util_draw_init)
+		goto not_inited;
 
-	if(!file_path || sheet_map_num >= DEF_DRAW_MAX_NUM_OF_SPRITE_SHEETS || !return_image
-	|| num_of_array == 0 || !util_draw_sheet_texture_free[sheet_map_num])
-		goto invalid_arg;
+	return Draw_load_texture_internal(file_path, sheet_map_num, return_image, start_num, num_of_array);
 
-	util_draw_sheet_texture[sheet_map_num] = C2D_SpriteSheetLoad(file_path);
-	if (!util_draw_sheet_texture[sheet_map_num])
-	{
-		DEF_LOG_RESULT(C2D_SpriteSheetLoad, false, DEF_ERR_OTHER);
-		DEF_LOG_FORMAT("Couldn't load texture file: %s", file_path);
-		goto error_other;
-	}
-
-	num_of_images = C2D_SpriteSheetCount(util_draw_sheet_texture[sheet_map_num]);
-	if (num_of_array < num_of_images)
-		goto out_of_memory;
-
-	for (uint32_t i = 0; i < num_of_images; i++)
-		return_image[start_num + i] = C2D_SpriteSheetGetImage(util_draw_sheet_texture[sheet_map_num], i);
-
-	util_draw_sheet_texture_free[sheet_map_num] = false;
-	return DEF_SUCCESS;
-
-	invalid_arg:
-	return DEF_ERR_INVALID_ARG;
-
-	error_other:
-	return DEF_ERR_OTHER;
-
-	out_of_memory:
-	return DEF_ERR_OUT_OF_MEMORY;
+	not_inited:
+	return DEF_ERR_NOT_INITIALIZED;
 }
 
 void Draw_free_texture(uint32_t sheet_map_num)
@@ -1490,6 +1466,42 @@ static uint32_t Draw_get_min_texture_size(uint32_t width_or_height)
 	}
 
 	return DEF_DRAW_MAX_TEXTURE_SIZE;
+}
+
+uint32_t Draw_load_texture_internal(const char* file_path, uint32_t sheet_map_num, C2D_Image return_image[], uint32_t start_num, uint32_t num_of_array)
+{
+	size_t num_of_images = 0;
+
+	if(!file_path || sheet_map_num >= DEF_DRAW_MAX_NUM_OF_SPRITE_SHEETS || !return_image
+	|| num_of_array == 0 || !util_draw_sheet_texture_free[sheet_map_num])
+		goto invalid_arg;
+
+	util_draw_sheet_texture[sheet_map_num] = C2D_SpriteSheetLoad(file_path);
+	if (!util_draw_sheet_texture[sheet_map_num])
+	{
+		DEF_LOG_RESULT(C2D_SpriteSheetLoad, false, DEF_ERR_OTHER);
+		DEF_LOG_FORMAT("Couldn't load texture file: %s", file_path);
+		goto error_other;
+	}
+
+	num_of_images = C2D_SpriteSheetCount(util_draw_sheet_texture[sheet_map_num]);
+	if (num_of_array < num_of_images)
+		goto out_of_memory;
+
+	for (uint32_t i = 0; i < num_of_images; i++)
+		return_image[start_num + i] = C2D_SpriteSheetGetImage(util_draw_sheet_texture[sheet_map_num], i);
+
+	util_draw_sheet_texture_free[sheet_map_num] = false;
+	return DEF_SUCCESS;
+
+	invalid_arg:
+	return DEF_ERR_INVALID_ARG;
+
+	error_other:
+	return DEF_ERR_OTHER;
+
+	out_of_memory:
+	return DEF_ERR_OUT_OF_MEMORY;
 }
 
 static bool Draw_apply_crop(Tex3DS_SubTexture* sub_texture, float texture_width, float texture_height, float x_start, float x_end, float y_start, float y_end)

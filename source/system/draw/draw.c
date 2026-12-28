@@ -241,6 +241,7 @@ uint32_t Draw_init(bool wide, bool _3d)
 	error_other:
 	C2D_Fini();
 	C3D_Fini();
+	gfxExit();
 	Util_sync_destroy(&util_draw_need_refresh_mutex);
 	return result;
 }
@@ -298,10 +299,7 @@ uint32_t Draw_reinit(bool wide, bool _3d)
 	return DEF_ERR_NOT_INITIALIZED;
 
 	error_other:
-	util_draw_init = false;
-	C2D_Fini();
-	C3D_Fini();
-	Util_sync_destroy(&util_draw_need_refresh_mutex);
+	Draw_exit();
 	return DEF_ERR_OTHER;
 }
 

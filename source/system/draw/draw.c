@@ -424,7 +424,14 @@ uint32_t Draw_texture_init(Draw_image_data* image, uint16_t width, uint16_t heig
 		goto out_of_linear_memory;
 	}
 
+	image->subtex->width = 0;
+	image->subtex->height = 0;
+	image->subtex->left = 0;
+	image->subtex->top = 0;
+	image->subtex->right = 0;
+	image->subtex->bottom = 0;
 	image->c2d.subtex = image->subtex;
+
 	memset(image->c2d.tex->data, 0x00, (tex_width * tex_height * pixel_size));
 	C3D_TexSetFilter(image->c2d.tex, GPU_LINEAR, GPU_LINEAR);
 	image->c2d.tex->border = 0x00FFFFFF;

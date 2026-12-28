@@ -288,6 +288,8 @@ void Exfont_text_parse(const char* source_string, Exfont_one_char out_string[], 
 	if(!source_string || !out_string || max_loop == 0 || !out_element)
 		return;
 
+	*out_element = 0;
+
 	source_string_length = strlen(source_string);
 	if(source_string_length == 0)
 		return;
@@ -302,8 +304,6 @@ void Exfont_text_parse(const char* source_string, Exfont_one_char out_string[], 
 		rtl_index_list = NULL;
 		return;
 	}
-
-	*out_element = 0;
 
 	for (uint32_t k = 0; k < max_loop; k++)
 	{
@@ -434,14 +434,14 @@ float y_min, float y_max, float base_size, float x_scale, float y_scale, uint32_
 	if(!util_exfont_init)
 		return;
 
-	if(!util_exfont_loaded_external_font[DEF_EXFONT_BLOCK_BASIC_LATIN])
-		return;
-
 	if(!character || !out_width || !out_height)
 		return;
 
 	*out_width = 0;
 	*out_height = 0;
+
+	if(!util_exfont_loaded_external_font[DEF_EXFONT_BLOCK_BASIC_LATIN])
+		return;
 
 	length = strlen(character->buffer);
 	if(length == 0)

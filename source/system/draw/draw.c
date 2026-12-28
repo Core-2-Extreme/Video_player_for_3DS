@@ -476,8 +476,8 @@ uint32_t Draw_texture_set_data_direct(Draw_image_data* image, uint8_t* raw_image
 {
 	uint8_t pixel_size = 0;
 	int16_t copy_size = 0;
+	uint32_t result = DEF_ERR_OTHER;
 #if DEF_DRAW_DMA_ENABLE
-	uint32_t dma_result = 0;
 	Handle dma_handle = 0;
 	DmaConfig dma_config = { 0, };
 #else
@@ -511,6 +511,7 @@ uint32_t Draw_texture_set_data_direct(Draw_image_data* image, uint8_t* raw_image
 
 	copy_size = (pic_width * TEXTURE_ALIGN * pixel_size);
 
+	result = DEF_SUCCESS;
 #if DEF_DRAW_DMA_ENABLE
 	dmaConfigInitDefault(&dma_config);
 
@@ -524,11 +525,11 @@ uint32_t Draw_texture_set_data_direct(Draw_image_data* image, uint8_t* raw_image
 	dma_config.srcCfg.transferSize = dma_config.srcCfg.burstSize;
 	dma_config.srcCfg.transferStride = dma_config.srcCfg.burstStride;
 
-	dma_result = svcStartInterProcessDma(&dma_handle, CUR_PROCESS_HANDLE, (uint32_t)image->c2d.tex->data,
+	result = svcStartInterProcessDma(&dma_handle, CUR_PROCESS_HANDLE, (uint32_t)image->c2d.tex->data,
 	CUR_PROCESS_HANDLE, (uint32_t)raw_image, (pic_width * pic_height * pixel_size), &dma_config);
 
-	if(dma_result == DEF_SUCCESS)
-		svcWaitSynchronization(dma_handle, INT64_MAX);
+	if(result == DEF_SUCCESS)
+		result = svcWaitSynchronization(dma_handle, INT64_MAX);
 
 	svcCloseHandle(dma_handle);
 #else
@@ -542,7 +543,7 @@ uint32_t Draw_texture_set_data_direct(Draw_image_data* image, uint8_t* raw_image
 
 	C3D_TexFlush(image->c2d.tex);
 
-	return DEF_SUCCESS;
+	return result;
 
 	not_inited:
 	return DEF_ERR_NOT_INITIALIZED;

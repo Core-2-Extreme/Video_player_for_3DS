@@ -2435,8 +2435,9 @@ uint16_t Util_decoder_mvd_get_available_raw_image_num(uint8_t session)
 uint32_t Util_decoder_video_get_image(uint8_t** raw_data, double* current_pos, uint32_t width, uint32_t height, uint8_t packet_index, uint8_t session)
 {
 	bool is_linear = true;
-	uint32_t cpy_size = 0;
 	uint16_t buffer_num = 0;
+	uint32_t cpy_size = 0;
+	uint32_t result = DEF_ERR_OTHER;
 	uint32_t y_offset = 0;
 	uint32_t u_offset = 0;
 	uint32_t v_offset = 0;
@@ -2445,12 +2446,6 @@ uint32_t Util_decoder_video_get_image(uint8_t** raw_data, double* current_pos, u
 	double framerate = 0;
 	double current_frame = 0;
 	double timebase = 0;
-
-#if DEF_DECODER_DMA_ENABLE
-	uint32_t dma_result[3] = { 0, };
-	Handle dma_handle[3] = { 0, };
-	DmaConfig dma_config = { 0, };
-#endif //DEF_DECODER_DMA_ENABLE
 
 	if(!raw_data || !current_pos || width == 0 || height == 0
 	|| packet_index >= DEF_DECODER_MAX_VIDEO_TRACKS || session >= DEF_DECODER_MAX_SESSIONS)
@@ -2499,21 +2494,29 @@ uint32_t Util_decoder_video_get_image(uint8_t** raw_data, double* current_pos, u
 	&& (y_offset + y_size != u_offset || u_offset + uv_size != v_offset))
 		is_linear = false;
 
+	result = DEF_SUCCESS;
 #if DEF_DECODER_DMA_ENABLE
 	if(is_linear)
 	{
+		Handle dma_handle = 0;
+		DmaConfig dma_config = { 0, };
+
 		svcFlushProcessDataCache(CUR_PROCESS_HANDLE, y_offset, cpy_size);
 
 		dmaConfigInitDefault(&dma_config);
-		dma_result[0] = svcStartInterProcessDma(&dma_handle[0], CUR_PROCESS_HANDLE, (uint32_t)*raw_data, CUR_PROCESS_HANDLE, (uint32_t)util_video_decoder_raw_image[session][packet_index][buffer_num]->data[0], cpy_size, &dma_config);
+		result = svcStartInterProcessDma(&dma_handle, CUR_PROCESS_HANDLE, (uint32_t)*raw_data, CUR_PROCESS_HANDLE, (uint32_t)util_video_decoder_raw_image[session][packet_index][buffer_num]->data[0], cpy_size, &dma_config);
 
-		if(dma_result[0] == DEF_SUCCESS)
-			svcWaitSynchronization(dma_handle[0], INT64_MAX);
+		if(result == DEF_SUCCESS)
+			result = svcWaitSynchronization(dma_handle, INT64_MAX);
 
-		svcCloseHandle(dma_handle[0]);
+		svcCloseHandle(dma_handle);
 	}
 	else
 	{
+		uint32_t dma_result[3] = { 0, };
+		Handle dma_handle[3] = { 0, };
+		DmaConfig dma_config = { 0, };
+
 		svcFlushProcessDataCache(CUR_PROCESS_HANDLE, y_offset, y_size);
 		svcFlushProcessDataCache(CUR_PROCESS_HANDLE, u_offset, uv_size);
 		svcFlushProcessDataCache(CUR_PROCESS_HANDLE, v_offset, uv_size);
@@ -2526,9 +2529,18 @@ uint32_t Util_decoder_video_get_image(uint8_t** raw_data, double* current_pos, u
 		for(uint8_t i = 0; i < 3; i++)
 		{
 			if(dma_result[i] == DEF_SUCCESS)
-				svcWaitSynchronization(dma_handle[i], INT64_MAX);
+				dma_result[i] = svcWaitSynchronization(dma_handle[i], INT64_MAX);
 
 			svcCloseHandle(dma_handle[i]);
+		}
+
+		for(uint8_t i = 0; i < 3; i++)
+		{
+			if(dma_result[i] != DEF_SUCCESS)
+			{
+				result = dma_result[i];
+				break;
+			}
 		}
 	}
 #else
@@ -2553,7 +2565,7 @@ uint32_t Util_decoder_video_get_image(uint8_t** raw_data, double* current_pos, u
 	LightLock_Lock(&util_video_decoder_raw_image_mutex[session][packet_index]);
 	util_video_decoder_available_raw_image[session][packet_index]--;
 	LightLock_Unlock(&util_video_decoder_raw_image_mutex[session][packet_index]);
-	return DEF_SUCCESS;
+	return result;
 
 	invalid_arg:
 	return DEF_ERR_INVALID_ARG;
@@ -2571,16 +2583,11 @@ uint32_t Util_decoder_video_get_image(uint8_t** raw_data, double* current_pos, u
 uint32_t Util_decoder_mvd_get_image(uint8_t** raw_data, double* current_pos, uint32_t width, uint32_t height, uint8_t session)
 {
 	uint32_t cpy_size = 0;
+	uint32_t result = DEF_ERR_OTHER;
 	uint16_t buffer_num = 0;
 	double framerate = 0;
 	double current_frame = 0;
 	double timebase = 0;
-
-#if DEF_DECODER_DMA_ENABLE
-	uint32_t dma_result = 0;
-	Handle dma_handle = 0;
-	DmaConfig dma_config = { 0, };
-#endif //DEF_DECODER_DMA_ENABLE
 
 	if(!raw_data || !current_pos || width == 0 || height == 0 || session >= DEF_DECODER_MAX_SESSIONS)
 		goto invalid_arg;
@@ -2615,6 +2622,7 @@ uint32_t Util_decoder_mvd_get_image(uint8_t** raw_data, double* current_pos, uin
 	else if(framerate != 0.0)
 		*current_pos = current_frame * (1000 / framerate);//Calc frame pos.
 
+	result = DEF_SUCCESS;
 	if(util_mvd_video_decoder_bgr888)
 	{
 		uint8_t* src = util_mvd_video_decoder_raw_image[session][buffer_num]->data[0];
@@ -2636,13 +2644,16 @@ uint32_t Util_decoder_mvd_get_image(uint8_t** raw_data, double* current_pos, uin
 	else
 	{
 #if DEF_DECODER_DMA_ENABLE
+		Handle dma_handle = 0;
+		DmaConfig dma_config = { 0, };
+
 		svcFlushProcessDataCache(CUR_PROCESS_HANDLE, (uint32_t)util_mvd_video_decoder_raw_image[session][buffer_num]->data[0], cpy_size);
 
 		dmaConfigInitDefault(&dma_config);
-		dma_result = svcStartInterProcessDma(&dma_handle, CUR_PROCESS_HANDLE, (uint32_t)*raw_data, CUR_PROCESS_HANDLE, (uint32_t)util_mvd_video_decoder_raw_image[session][buffer_num]->data[0], cpy_size, &dma_config);
+		result = svcStartInterProcessDma(&dma_handle, CUR_PROCESS_HANDLE, (uint32_t)*raw_data, CUR_PROCESS_HANDLE, (uint32_t)util_mvd_video_decoder_raw_image[session][buffer_num]->data[0], cpy_size, &dma_config);
 
-		if(dma_result == DEF_SUCCESS)
-			svcWaitSynchronization(dma_handle, INT64_MAX);
+		if(result == DEF_SUCCESS)
+			result = svcWaitSynchronization(dma_handle, INT64_MAX);
 
 		svcCloseHandle(dma_handle);
 #else
@@ -2669,7 +2680,7 @@ uint32_t Util_decoder_mvd_get_image(uint8_t** raw_data, double* current_pos, uin
 	LightLock_Lock(&util_mvd_video_decoder_raw_image_mutex[session]);
 	util_mvd_video_decoder_available_raw_image[session]--;
 	LightLock_Unlock(&util_mvd_video_decoder_raw_image_mutex[session]);
-	return DEF_SUCCESS;
+	return result;
 
 	invalid_arg:
 	return DEF_ERR_INVALID_ARG;

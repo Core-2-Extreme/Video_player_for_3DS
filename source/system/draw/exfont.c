@@ -178,6 +178,8 @@ void Exfont_exit(void)
 
 	util_exfont_init = false;
 	Menu_remove_worker_thread_callback(Exfont_load_font_callback);
+	for(uint16_t i = 0; i < DEF_EXFONT_NUM_OF_FONT_NAME; i++)
+		Exfont_unload_exfont(i);
 }
 
 const char* Exfont_query_external_font_name(uint16_t exfont_id)

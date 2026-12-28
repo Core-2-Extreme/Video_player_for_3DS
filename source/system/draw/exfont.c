@@ -1347,7 +1347,8 @@ float y_min, float y_max, float base_size, float x_scale, float y_scale, uint32_
 			unknown = true;
 	}
 
-	if(unknown || (base_index + offset) >= DEF_UTIL_ARRAY_NUM_OF_ELEMENTS(util_exfont_font_images))
+	if(unknown || (base_index + offset) >= DEF_UTIL_ARRAY_NUM_OF_ELEMENTS(util_exfont_font_images)
+	|| !util_exfont_font_images[base_index + offset].tex || !util_exfont_font_images[base_index + offset].subtex)
 	{
 		base_index = 0;
 		offset = 0;
@@ -1475,6 +1476,9 @@ static uint32_t Exfont_load_exfont(uint16_t exfont_id)
 			{
 				for (uint16_t k = 0; k < util_exfont_font_cjk_unified_ideographs_characters[i]; k++)
 				{
+					if(!util_exfont_font_images[start_pos + k].tex)
+						continue;
+
 					C3D_TexSetFilter(util_exfont_font_images[start_pos + k].tex, GPU_LINEAR, GPU_LINEAR);
 					C3D_TexSetWrap(util_exfont_font_images[start_pos + k].tex, GPU_CLAMP_TO_EDGE, GPU_CLAMP_TO_EDGE);
 				}
@@ -1513,6 +1517,9 @@ static uint32_t Exfont_load_exfont(uint16_t exfont_id)
 			{
 				for (uint16_t k = 0; k < util_exfont_font_hangul_syllables_characters[i]; k++)
 				{
+					if(!util_exfont_font_images[start_pos + k].tex)
+						continue;
+
 					C3D_TexSetFilter(util_exfont_font_images[start_pos + k].tex, GPU_LINEAR, GPU_LINEAR);
 					C3D_TexSetWrap(util_exfont_font_images[start_pos + k].tex, GPU_CLAMP_TO_EDGE, GPU_CLAMP_TO_EDGE);
 				}
@@ -1539,6 +1546,9 @@ static uint32_t Exfont_load_exfont(uint16_t exfont_id)
 		{
 			for (uint16_t i = 0; i < util_exfont_font_characters[exfont_id]; i++)
 			{
+				if(!util_exfont_font_images[util_exfont_font_start_num[exfont_id] + i].tex)
+					continue;
+
 				C3D_TexSetFilter(util_exfont_font_images[util_exfont_font_start_num[exfont_id] + i].tex, GPU_LINEAR, GPU_LINEAR);
 				C3D_TexSetWrap(util_exfont_font_images[util_exfont_font_start_num[exfont_id] + i].tex, GPU_CLAMP_TO_EDGE, GPU_CLAMP_TO_EDGE);
 			}
@@ -1568,7 +1578,10 @@ static void Exfont_unload_exfont(uint16_t exfont_id)
 		util_exfont_loaded_external_font[exfont_id] = false;
 
 		for (uint32_t j = util_exfont_font_start_num[exfont_id]; j < (util_exfont_font_start_num[exfont_id] + util_exfont_font_characters[exfont_id]); j++)
+		{
 			util_exfont_font_images[j].tex = NULL;
+			util_exfont_font_images[j].subtex = NULL;
+		}
 
 		if(exfont_id == DEF_EXFONT_BLOCK_CJK_UNIFIED_IDEOGRAPHS)
 		{

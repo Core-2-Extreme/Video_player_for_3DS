@@ -98,9 +98,9 @@ LDFLAGS		+= -Wl,--wrap,FSFILE_GetAttributes,--wrap,FSFILE_SetAttributes,--wrap,F
 LDFLAGS		+= -Wl,--wrap,FSFILE_Flush,--wrap,FSUSER_CloseArchive,--wrap,FSFILE_Close,--wrap,FSDIR_Close
 #pthread related.
 LDFLAGS		+= -Wl,--wrap,pthread_mutex_init,--wrap,pthread_mutex_lock,--wrap,pthread_mutex_unlock,--wrap,pthread_mutex_destroy
-LDFLAGS		+= -Wl,--wrap,pthread_once,--wrap,pthread_cond_init,--wrap,pthread_cond_wait,--wrap,pthread_cond_signal
-LDFLAGS		+= -Wl,--wrap,pthread_cond_broadcast,--wrap,pthread_cond_destroy,--wrap,pthread_create,--wrap,pthread_join
-LDFLAGS		+= -Wl,--wrap,pthread_attr_init,--wrap,pthread_attr_destroy,--wrap,pthread_attr_setstacksize
+LDFLAGS		+= -Wl,--wrap,pthread_once,--wrap,pthread_cond_init,--wrap,pthread_cond_wait,--wrap,pthread_cond_timedwait
+LDFLAGS		+= -Wl,--wrap,pthread_cond_signal,--wrap,pthread_cond_broadcast,--wrap,pthread_cond_destroy,--wrap,pthread_create
+LDFLAGS		+= -Wl,--wrap,pthread_join,--wrap,pthread_attr_init,--wrap,pthread_attr_destroy,--wrap,pthread_attr_setstacksize
 #OpenSSL related.
 LDFLAGS		+= -Wl,--wrap,ossl_pool_acquire_entropy
 

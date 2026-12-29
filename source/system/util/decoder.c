@@ -8,6 +8,7 @@
 #include "3ds.h"
 
 #include "system/util/converter_types.h"
+#include "system/util/curl_types.h"
 #include "system/util/err_types.h"
 #include "system/util/fake_pthread.h"
 #include "system/util/log.h"
@@ -18,6 +19,7 @@
 #include "libavcodec/avcodec.h"
 #include "libavformat/avformat.h"
 #include "libavutil/imgutils.h"
+#include "libavutil/opt.h"
 #include "libavutil/stereo3d.h"
 #endif //DEF_DECODER_VIDEO_AUDIO_API_ENABLE
 
@@ -459,6 +461,7 @@ uint32_t Util_decoder_open_file(const char* path, uint8_t* num_of_audio_tracks, 
 	uint8_t audio_index = 0;
 	uint8_t video_index = 0;
 	uint8_t subtitle_index = 0;
+	AVDictionary* options = NULL;
 
 	if(!path || !num_of_audio_tracks || !num_of_video_tracks || !num_of_subtitle_tracks || session >= DEF_DECODER_MAX_SESSIONS)
 		goto invalid_arg;
@@ -488,12 +491,20 @@ uint32_t Util_decoder_open_file(const char* path, uint8_t* num_of_audio_tracks, 
 		goto ffmpeg_api_failed;
 	}
 
-	ffmpeg_result = avformat_open_input(&util_decoder_format_context[session], path, NULL, NULL);
+	ffmpeg_result = av_dict_set(&options, "ca_file", DEF_CURL_CERT_PATH, 0);
+	if(ffmpeg_result != 0)
+	{
+		DEF_LOG_RESULT(av_dict_set, false, ffmpeg_result);
+		goto ffmpeg_api_failed;
+	}
+
+	ffmpeg_result = avformat_open_input(&util_decoder_format_context[session], path, NULL, &options);
 	if(ffmpeg_result != 0)
 	{
 		DEF_LOG_RESULT(avformat_open_input, false, ffmpeg_result);
 		goto ffmpeg_api_failed;
 	}
+	av_dict_free(&options);
 
 	ffmpeg_result = avformat_find_stream_info(util_decoder_format_context[session], NULL);
 	if(ffmpeg_result != 0)
@@ -544,10 +555,12 @@ uint32_t Util_decoder_open_file(const char* path, uint8_t* num_of_audio_tracks, 
 
 	ffmpeg_api_failed:
 	avformat_free_context(util_decoder_format_context[session]);
+	av_dict_free(&options);
 	return DEF_ERR_FFMPEG_RETURNED_NOT_SUCCESS;
 
 	other:
 	avformat_free_context(util_decoder_format_context[session]);
+	av_dict_free(&options);
 	return DEF_ERR_OTHER;
 }
 

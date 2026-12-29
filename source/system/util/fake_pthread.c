@@ -6,6 +6,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 #include "3ds.h"
 
@@ -29,6 +30,7 @@ int	__wrap_pthread_mutex_destroy(pthread_mutex_t* __mutex);
 int	__wrap_pthread_once(pthread_once_t* __once_control, void (*__init_routine)(void));
 int	__wrap_pthread_cond_init(pthread_cond_t* __cond, const pthread_condattr_t* __attr);
 int	__wrap_pthread_cond_wait(pthread_cond_t* __cond, pthread_mutex_t* __mutex);
+int	__wrap_pthread_cond_timedwait(pthread_cond_t* __cond, pthread_mutex_t* __mutex, const struct timespec* __abstime);
 int	__wrap_pthread_cond_signal(pthread_cond_t* __cond);
 int	__wrap_pthread_cond_broadcast(pthread_cond_t* __cond);
 int	__wrap_pthread_cond_destroy(pthread_cond_t* __cond);
@@ -249,6 +251,44 @@ int	__wrap_pthread_cond_wait(pthread_cond_t* __cond, pthread_mutex_t* __mutex)
 
 	result = Util_sync_cond_wait((Sync_data*)__cond->cond, (Sync_data*)__mutex->normal, UINT64_MAX);
 	if(result != DEF_SUCCESS)
+	{
+		DEF_LOG_RESULT(Util_sync_cond_wait, false, result);
+		return EINVAL;
+	}
+
+	return 0;
+}
+
+int	__wrap_pthread_cond_timedwait(pthread_cond_t* __cond, pthread_mutex_t* __mutex, const struct timespec* __abstime)
+{
+	uint32_t result = DEF_ERR_OTHER;
+	uint64_t timeout_us = 0;
+	uint64_t now_us = 0;
+	uint64_t target_us = 0;
+	struct timeval now = { 0, };
+
+	if(!util_fake_pthread_init)
+		return ENOSYS;
+
+	if(!__cond->cond || !__mutex->normal || !__abstime || __abstime->tv_nsec < 0
+	|| __abstime->tv_sec < 0 || __abstime->tv_nsec >= (int64_t)DEF_UTIL_S_TO_NS(1))
+		return EINVAL;
+
+	if(gettimeofday(&now, NULL) != 0)
+	{
+		DEF_LOG_RESULT(gettimeofday, false, errno);
+		return ENOSYS;
+	}
+
+	now_us = (DEF_UTIL_S_TO_US(now.tv_sec) + now.tv_usec);
+	target_us = (DEF_UTIL_S_TO_US(__abstime->tv_sec) + DEF_UTIL_NS_TO_US(__abstime->tv_nsec));
+	if(now_us < target_us)
+		timeout_us = (target_us - now_us);
+
+	result = Util_sync_cond_wait((Sync_data*)__cond->cond, (Sync_data*)__mutex->normal, timeout_us);
+	if(result == DEF_ERR_TRY_AGAIN || (result == DEF_SUCCESS && timeout_us == 0))//If timeout has already passed at call, it's an error.
+		return ETIMEDOUT;
+	else if(result != DEF_SUCCESS)
 	{
 		DEF_LOG_RESULT(Util_sync_cond_wait, false, result);
 		return EINVAL;

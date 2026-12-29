@@ -4,6 +4,7 @@
 #if DEF_CAM_API_ENABLE
 #include <stdbool.h>
 #include <stdint.h>
+#include <stdlib.h>
 
 #include "3ds.h"
 
@@ -180,7 +181,7 @@ uint32_t Util_cam_take_a_picture(uint8_t** raw_data, uint16_t* width, uint16_t* 
 		goto invalid_arg;
 
 	size = (util_cam_width * util_cam_height * 2);
-	*raw_data = (uint8_t*)linearAlloc(size);
+	*raw_data = (uint8_t*)malloc(size);
 	if(*raw_data == NULL)
 		goto out_of_memory;
 
@@ -231,7 +232,7 @@ uint32_t Util_cam_take_a_picture(uint8_t** raw_data, uint16_t* width, uint16_t* 
 	return DEF_ERR_OUT_OF_MEMORY;
 
 	nintendo_api_failed:
-	linearFree(*raw_data);
+	free(*raw_data);
 	*raw_data = NULL;
 	svcCloseHandle(receive);
 	return result;

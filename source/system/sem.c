@@ -4302,7 +4302,7 @@ void Sem_encode_thread(void* arg)
 
 				sem_wait_request = true;
 				sem_encode_request = false;
-				yuv420p = (uint8_t*)linearAlloc(sem_rec_width * sem_rec_height * 1.5);
+				yuv420p = (uint8_t*)malloc(sem_rec_width * sem_rec_height * 1.5);
 				if(!yuv420p)
 					sem_stop_record_request = true;
 				else
@@ -4411,7 +4411,7 @@ void Sem_record_thread(void* arg)
 			if(result != DEF_SUCCESS)
 				sem_record_request = false;
 
-			sem_yuv420p = (uint8_t*)linearAlloc(rec_width * rec_height * 1.5);
+			sem_yuv420p = (uint8_t*)malloc(rec_width * rec_height * 1.5);
 			if(sem_yuv420p == NULL)
 				sem_stop_record_request = true;
 
@@ -4454,7 +4454,7 @@ void Sem_record_thread(void* arg)
 						break;
 					}
 
-					both_bgr = (uint8_t*)linearAlloc(rec_width * rec_height * 3);
+					both_bgr = (uint8_t*)malloc(rec_width * rec_height * 3);
 					if(both_bgr == NULL)
 						break;
 

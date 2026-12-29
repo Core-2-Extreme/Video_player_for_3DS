@@ -266,7 +266,7 @@ uint32_t Util_converter_convert_color(Converter_color_parameters* parameters)
 	}
 
 	free(parameters->converted);
-	parameters->converted = (uint8_t*)linearAlloc(converted_image_size);
+	parameters->converted = (uint8_t*)malloc(converted_image_size);
 	if(!parameters->converted)
 		goto out_of_memory;
 
@@ -337,7 +337,7 @@ uint32_t Util_converter_convert_audio(Converter_audio_parameters* parameters)
 
 	free(parameters->converted);
 	parameters->converted = NULL;
-	parameters->converted = (uint8_t*)linearAlloc(parameters->in_samples * util_converter_sample_format_size_table[parameters->out_sample_format] * parameters->out_ch);
+	parameters->converted = (uint8_t*)malloc(parameters->in_samples * util_converter_sample_format_size_table[parameters->out_sample_format] * parameters->out_ch);
 	if(!parameters->converted)
 		goto out_of_memory;
 
@@ -430,7 +430,7 @@ uint32_t Util_converter_yuv420p_to_rgb565le(const uint8_t* yuv420p, uint8_t** rg
 		goto invalid_arg;
 
 	free(*rgb565le);
-	*rgb565le = (uint8_t*)linearAlloc(width * height * 2);
+	*rgb565le = (uint8_t*)malloc(width * height * 2);
 	if(!*rgb565le)
 		goto out_of_memory;
 
@@ -478,7 +478,7 @@ uint32_t Util_converter_yuv420p_to_bgr888(const uint8_t* yuv420p, uint8_t** bgr8
 		goto invalid_arg;
 
 	free(*bgr888);
-	*bgr888 = (uint8_t*)linearAlloc(width * height * 3);
+	*bgr888 = (uint8_t*)malloc(width * height * 3);
 	if(!*bgr888)
 		goto out_of_memory;
 
@@ -577,7 +577,7 @@ uint32_t Util_converter_rgb888_rotate_90_degree(const uint8_t* rgb888, uint8_t**
 		goto invalid_arg;
 
 	free(*rotated_rgb888);
-	*rotated_rgb888 = (uint8_t*)linearAlloc(width * height * 3);
+	*rotated_rgb888 = (uint8_t*)malloc(width * height * 3);
 	if(!*rotated_rgb888)
 		goto out_of_memory;
 
@@ -613,7 +613,7 @@ uint32_t Util_converter_yuv420p_to_rgb565le_asm(const uint8_t* yuv420p, uint8_t*
 		goto invalid_arg;
 
 	free(*rgb565le);
-	*rgb565le = (uint8_t*)linearAlloc(width * height * 2);
+	*rgb565le = (uint8_t*)malloc(width * height * 2);
 	if(!*rgb565le)
 		goto out_of_memory;
 
@@ -633,7 +633,7 @@ uint32_t Util_converter_yuv420p_to_bgr888_asm(const uint8_t* yuv420p, uint8_t** 
 		goto invalid_arg;
 
 	free(*bgr888);
-	*bgr888 = (uint8_t*)linearAlloc(width * height * 3);
+	*bgr888 = (uint8_t*)malloc(width * height * 3);
 	if(!*bgr888)
 		goto out_of_memory;
 
@@ -705,7 +705,7 @@ static uint32_t Util_converter_y2r_yuv420p(const uint8_t* yuv420p, uint8_t** out
 		goto invalid_arg;
 
 	free(*out);
-	*out = (uint8_t*)linearAlloc(width * height * pixel_size);
+	*out = (uint8_t*)malloc(width * height * pixel_size);
 	if(!*out)
 		goto out_of_memory;
 

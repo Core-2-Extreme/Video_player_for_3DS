@@ -6227,7 +6227,7 @@ void Vid_decode_video_thread(void* arg)
 											sleep_us = DEF_UTIL_MS_TO_US(vid_player.video_frametime[packet_index]);
 									}
 								}
-								else if(result == DEF_ERR_OUT_OF_MEMORY || result == DEF_ERR_OUT_OF_LINEAR_MEMORY)
+								else if(result == DEF_ERR_OUT_OF_MEMORY)
 								{
 									if(retry_count == 0)//Only request once per frame.
 									{
@@ -6292,7 +6292,7 @@ void Vid_decode_video_thread(void* arg)
 							Util_decoder_skip_video_packet(packet_index, DEF_VID_DECODER_SESSION_ID);
 							DEF_LOG_RESULT(Util_decoder_ready_video_packet, false, result);
 
-							if(result == DEF_ERR_OUT_OF_MEMORY || result == DEF_ERR_OUT_OF_LINEAR_MEMORY)
+							if(result == DEF_ERR_OUT_OF_MEMORY)
 							{
 								//Request to increase amount of RAM to keep.
 								DEF_LOG_RESULT_SMART(result, Util_queue_add(&vid_player.decode_thread_command_queue, DECODE_THREAD_INCREASE_KEEP_RAM_REQUEST,
@@ -6732,7 +6732,7 @@ void Vid_convert_thread(void* arg)
 					else
 						DEF_LOG_RESULT(Util_decoder_video_get_image, false, result);
 
-					if(result == DEF_ERR_OUT_OF_MEMORY || result == DEF_ERR_OUT_OF_LINEAR_MEMORY)
+					if(result == DEF_ERR_OUT_OF_MEMORY)
 					{
 						//Since there's little hope that RAM to be freed by other thread,
 						//give up on this image on memory allocation failure.
@@ -6757,7 +6757,7 @@ void Vid_convert_thread(void* arg)
 				}
 				else
 				{
-					if(result == DEF_ERR_OUT_OF_MEMORY || result == DEF_ERR_OUT_OF_LINEAR_MEMORY)
+					if(result == DEF_ERR_OUT_OF_MEMORY)
 					{
 						//Request to increase amount of RAM to keep.
 						DEF_LOG_RESULT_SMART(result, Util_queue_add(&vid_player.decode_thread_command_queue, DECODE_THREAD_INCREASE_KEEP_RAM_REQUEST,

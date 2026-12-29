@@ -410,15 +410,15 @@ uint32_t Draw_texture_init(Draw_image_data* image, uint16_t width, uint16_t heig
 		color = GPU_RGB565;
 	}
 
-	image->subtex = (Tex3DS_SubTexture*)linearAlloc(sizeof(Tex3DS_SubTexture));
-	image->c2d.tex = (C3D_Tex*)linearAlloc(sizeof(C3D_Tex));
+	image->subtex = (Tex3DS_SubTexture*)malloc(sizeof(Tex3DS_SubTexture));
+	image->c2d.tex = (C3D_Tex*)malloc(sizeof(C3D_Tex));
 	if(!image->subtex || !image->c2d.tex)
-		goto out_of_linear_memory;
+		goto out_of_memory;
 
 	if (!C3D_TexInit(image->c2d.tex, tex_width, tex_height, color))
 	{
-		DEF_LOG_RESULT(C3D_TexInit, false, DEF_ERR_OUT_OF_LINEAR_MEMORY);
-		goto out_of_linear_memory;
+		DEF_LOG_RESULT(C3D_TexInit, false, false);
+		goto out_of_memory;
 	}
 
 	image->subtex->width = 0;
@@ -442,12 +442,12 @@ uint32_t Draw_texture_init(Draw_image_data* image, uint16_t width, uint16_t heig
 	invalid_arg:
 	return DEF_ERR_INVALID_ARG;
 
-	out_of_linear_memory:
+	out_of_memory:
 	free(image->subtex);
 	free(image->c2d.tex);
 	image->subtex = NULL;
 	image->c2d.tex = NULL;
-	return DEF_ERR_OUT_OF_LINEAR_MEMORY;
+	return DEF_ERR_OUT_OF_MEMORY;
 }
 
 void Draw_texture_free(Draw_image_data* image)
@@ -770,7 +770,7 @@ uint32_t Draw_large_texture_init(Draw_large_image_data* large_image, uint32_t wi
 
 	out_of_memory:
 	Draw_large_texture_free(large_image);
-	return DEF_ERR_OUT_OF_LINEAR_MEMORY;
+	return DEF_ERR_OUT_OF_MEMORY;
 
 	error_other:
 	Draw_large_texture_free(large_image);

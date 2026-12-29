@@ -490,7 +490,7 @@ uint32_t Util_encoder_audio_encode(uint32_t size, const uint8_t* raw_data, uint8
 	in_samples = size / 2;
 	swr_in_cache[0] = raw_data;
 	max_out_samples = in_samples * util_audio_encoder_conversion_size_rate[session];
-	raw_audio = (uint8_t*)linearAlloc((max_out_samples * bytes_per_sample) + util_audio_encoder_cache_size[session]);
+	raw_audio = (uint8_t*)malloc((max_out_samples * bytes_per_sample) + util_audio_encoder_cache_size[session]);
 	if(!raw_audio)
 		goto out_of_memory;
 
@@ -549,7 +549,7 @@ uint32_t Util_encoder_audio_encode(uint32_t size, const uint8_t* raw_data, uint8
 
 	free(util_audio_encoder_cache[session]);
 	util_audio_encoder_cache[session] = NULL;
-	util_audio_encoder_cache[session] = (uint8_t*)linearAlloc(out_size);
+	util_audio_encoder_cache[session] = (uint8_t*)malloc(out_size);
 	if(!util_audio_encoder_cache[session])
 		goto out_of_memory;
 

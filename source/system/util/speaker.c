@@ -132,9 +132,9 @@ uint32_t Util_speaker_add_buffer(uint8_t play_ch, const uint8_t* buffer, uint32_
 		goto try_again;
 	}
 
-	util_ndsp_buffer[play_ch][free_queue].data_pcm16 = (int16_t*)linearAlloc(size);
+	util_ndsp_buffer[play_ch][free_queue].data_pcm16 = (int16_t*)malloc(size);
 	if(!util_ndsp_buffer[play_ch][free_queue].data_pcm16)
-		goto out_of_linear_memory;
+		goto out_of_memory;
 
 	memcpy(util_ndsp_buffer[play_ch][free_queue].data_pcm16, buffer, size);
 
@@ -152,8 +152,8 @@ uint32_t Util_speaker_add_buffer(uint8_t play_ch, const uint8_t* buffer, uint32_
 	try_again:
 	return DEF_ERR_TRY_AGAIN;
 
-	out_of_linear_memory:
-	return DEF_ERR_OUT_OF_LINEAR_MEMORY;
+	out_of_memory:
+	return DEF_ERR_OUT_OF_MEMORY;
 }
 
 uint32_t Util_speaker_get_available_buffer_num(uint8_t play_ch)

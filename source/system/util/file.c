@@ -173,7 +173,7 @@ uint32_t Util_file_load_from_file(const char* file_name, const char* dir_path, u
 		max_read_size = 0;
 
 	free(*read_data);
-	*read_data = (uint8_t*)linearAlloc(max_read_size + 1);
+	*read_data = (uint8_t*)malloc(max_read_size + 1);
 	if(!*read_data)
 		goto out_of_memory;
 
@@ -272,7 +272,7 @@ uint32_t Util_file_load_from_rom(const char* file_name, const char* dir_path, ui
 
 	max_read_size = ((file_size > (uint64_t)max_size) ? max_size : file_size);
 	free(*read_data);
-	*read_data = (uint8_t*)linearAlloc(max_read_size + 1);
+	*read_data = (uint8_t*)malloc(max_read_size + 1);
 	if(!*read_data)
 		goto out_of_memory;
 

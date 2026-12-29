@@ -216,7 +216,7 @@ uint32_t Util_mic_get_audio_data(uint8_t** raw_data, uint32_t* size)
 		goto try_again;
 	}
 
-	*raw_data = (uint8_t*)linearAlloc(buffer_size);
+	*raw_data = (uint8_t*)malloc(buffer_size);
 	if(!*raw_data)
 		goto out_of_memory;
 

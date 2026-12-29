@@ -421,7 +421,7 @@ static int Util_decoder_video_allocate_buffer(AVCodecContext *avctx, AVFrame *fr
 		if(buffer_size <= 0)
 			return -1;
 
-		buffer = (uint8_t*)linearAlloc(buffer_size);
+		buffer = (uint8_t*)malloc(buffer_size);
 		if(!buffer)
 			return -1;
 
@@ -816,9 +816,9 @@ uint32_t Util_decoder_mvd_init(uint8_t session, bool is_bgr888)
 	util_mvd_video_decoder_bgr888 = is_bgr888;
 
 	util_mvd_video_decoder_packet_size = (1000 * 256);
-	util_mvd_video_decoder_packet = (uint8_t*)linearAlloc(util_mvd_video_decoder_packet_size);
+	util_mvd_video_decoder_packet = (uint8_t*)malloc(util_mvd_video_decoder_packet_size);
 	if(!util_mvd_video_decoder_packet)
-		goto out_of_linear_memory;
+		goto out_of_memory;
 
 	config.level.enable = true;
 	config.level.flag = (MVD_CALC_WITH_LEVEL_FLAG_ENABLE_CALC | MVD_CALC_WITH_LEVEL_FLAG_ENABLE_EXTRA_OP | MVD_CALC_WITH_LEVEL_FLAG_UNK);
@@ -895,8 +895,8 @@ uint32_t Util_decoder_mvd_init(uint8_t session, bool is_bgr888)
 	already_inited:
 	return DEF_ERR_ALREADY_INITIALIZED;
 
-	out_of_linear_memory:
-	return DEF_ERR_OUT_OF_LINEAR_MEMORY;
+	out_of_memory:
+	return DEF_ERR_OUT_OF_MEMORY;
 
 	unsupported_levels:
 	free(util_mvd_video_decoder_packet);
@@ -1734,7 +1734,7 @@ uint32_t Util_decoder_audio_decode(uint32_t* samples, uint8_t** raw_data, double
 	copy_size_per_ch = util_audio_decoder_raw_data[session][packet_index]->nb_samples * util_audio_decoder_sample_format_size_table[util_audio_decoder_context[session][packet_index]->sample_fmt];
 	free(*raw_data);
 	*raw_data = NULL;
-	*raw_data = (uint8_t*)linearAlloc(copy_size_per_ch * util_audio_decoder_context[session][packet_index]->ch_layout.nb_channels);
+	*raw_data = (uint8_t*)malloc(copy_size_per_ch * util_audio_decoder_context[session][packet_index]->ch_layout.nb_channels);
 	if(!*raw_data)
 		goto out_of_memory;
 
@@ -1921,20 +1921,20 @@ uint32_t Util_decoder_mvd_decode(uint8_t session)
 		goto ffmpeg_api_failed;
 	}
 
-	util_mvd_video_decoder_raw_image[session][buffer_num]->data[0] = (uint8_t*)linearAlloc(width * height * pixel_size);
+	util_mvd_video_decoder_raw_image[session][buffer_num]->data[0] = (uint8_t*)malloc(width * height * pixel_size);
 	if(!util_mvd_video_decoder_raw_image[session][buffer_num]->data[0])
-		goto out_of_linear_memory;
+		goto out_of_memory;
 
 	if(util_video_decoder_packet[session][0]->size > (int32_t)util_mvd_video_decoder_packet_size)
 	{
 		util_mvd_video_decoder_packet_size = util_video_decoder_packet[session][0]->size;
 		free(util_mvd_video_decoder_packet);
 		util_mvd_video_decoder_packet = NULL;
-		util_mvd_video_decoder_packet = (uint8_t*)linearAlloc(util_mvd_video_decoder_packet_size);
+		util_mvd_video_decoder_packet = (uint8_t*)malloc(util_mvd_video_decoder_packet_size);
 		if(!util_mvd_video_decoder_packet)
 		{
 			util_mvd_video_decoder_packet_size = 0;
-			goto out_of_linear_memory;
+			goto out_of_memory;
 		}
 	}
 
@@ -2158,11 +2158,11 @@ uint32_t Util_decoder_mvd_decode(uint8_t session)
 	av_frame_free(&util_mvd_video_decoder_raw_image[session][buffer_num]);
 	return DEF_ERR_NEED_MORE_INPUT;
 
-	out_of_linear_memory:
+	out_of_memory:
 	free(util_mvd_video_decoder_raw_image[session][buffer_num]->data[0]);
 	util_mvd_video_decoder_raw_image[session][buffer_num]->data[0] = NULL;
 	av_frame_free(&util_mvd_video_decoder_raw_image[session][buffer_num]);
-	return DEF_ERR_OUT_OF_LINEAR_MEMORY;
+	return DEF_ERR_OUT_OF_MEMORY;
 
 	ffmpeg_api_failed:
 	util_video_decoder_packet_ready[session][0] = false;
@@ -2204,10 +2204,10 @@ uint32_t Util_decoder_subtitle_decode(Media_s_data* subtitle_data, uint8_t packe
 	subtitle_data->start_time = 0;
 	subtitle_data->end_time = 0;
 
-	util_subtitle_decoder_raw_data[session][packet_index] = (AVSubtitle*)linearAlloc(sizeof(AVSubtitle));
+	util_subtitle_decoder_raw_data[session][packet_index] = (AVSubtitle*)malloc(sizeof(AVSubtitle));
 	if(!util_subtitle_decoder_raw_data[session][packet_index])
 	{
-		DEF_LOG_RESULT(linearAlloc, false, DEF_ERR_OUT_OF_MEMORY);
+		DEF_LOG_RESULT(malloc, false, DEF_ERR_OUT_OF_MEMORY);
 		goto out_of_memory;
 	}
 
@@ -2477,7 +2477,7 @@ uint32_t Util_decoder_video_get_image(uint8_t** raw_data, double* current_pos, u
 	*current_pos = 0;
 	free(*raw_data);
 	*raw_data = NULL;
-	*raw_data = (uint8_t*)linearAlloc(cpy_size);
+	*raw_data = (uint8_t*)malloc(cpy_size);
 	if(!*raw_data)
 		goto out_of_memory;
 
@@ -2619,7 +2619,7 @@ uint32_t Util_decoder_mvd_get_image(uint8_t** raw_data, double* current_pos, uin
 
 	free(*raw_data);
 	*raw_data = NULL;
-	*raw_data = (uint8_t*)linearAlloc(cpy_size);
+	*raw_data = (uint8_t*)malloc(cpy_size);
 	if(!*raw_data)
 		goto out_of_memory;
 

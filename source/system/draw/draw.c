@@ -7,8 +7,6 @@
 #include <stdlib.h>
 
 #include "system/draw/exfont.h"
-#include "system/util/converter_types.h"
-#include "system/util/cpu_usage.h"
 #include "system/util/err_types.h"
 #include "system/util/hid.h"
 #include "system/util/log.h"

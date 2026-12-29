@@ -79,7 +79,7 @@ double Draw_query_frametime(void);
 /**
  * @brief Query framerate.
  * Always return 0 if draw API is not initialized.
- * @return Framerate (average of 10 frames).
+ * @return Framerate.
  * @warning Thread dangerous (untested).
 */
 double Draw_query_fps(void);

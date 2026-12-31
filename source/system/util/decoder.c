@@ -1999,9 +1999,9 @@ uint32_t Util_decoder_mvd_decode(uint8_t session)
 
 	//Set 0x11 to top-left, top-right, bottom-left and bottom-right then check them later.
 	//For more information, see: https://gbatemp.net/threads/release-video-player-for-3ds.586094/page-20#post-9915780
-	util_mvd_video_decoder_raw_image[session][buffer_num]->data[0][0] = 0x11;
+	util_mvd_video_decoder_raw_image[session][buffer_num]->data[0][1] = 0x11;
 	util_mvd_video_decoder_raw_image[session][buffer_num]->data[0][(width * pixel_size) - 1] = 0x11;
-	util_mvd_video_decoder_raw_image[session][buffer_num]->data[0][(width * height * pixel_size) - (width * pixel_size)] = 0x11;
+	util_mvd_video_decoder_raw_image[session][buffer_num]->data[0][(width * height * pixel_size) - (width * pixel_size) + 1] = 0x11;
 	util_mvd_video_decoder_raw_image[session][buffer_num]->data[0][(width * height * pixel_size) - 1] = 0x11;
 
 	// DEF_LOG_STRING("-------------------------------");
@@ -2028,9 +2028,9 @@ uint32_t Util_decoder_mvd_decode(uint8_t session)
 		}
 
 		//If any of them got changed, it means MVD service wrote the frame data to the buffer.
-		if(util_mvd_video_decoder_raw_image[session][buffer_num]->data[0][0] != 0x11
+		if(util_mvd_video_decoder_raw_image[session][buffer_num]->data[0][1] != 0x11
 		|| util_mvd_video_decoder_raw_image[session][buffer_num]->data[0][(width * pixel_size) - 1] != 0x11
-		|| util_mvd_video_decoder_raw_image[session][buffer_num]->data[0][(width * height * pixel_size) - (width * pixel_size)] != 0x11
+		|| util_mvd_video_decoder_raw_image[session][buffer_num]->data[0][(width * height * pixel_size) - (width * pixel_size) + 1] != 0x11
 		|| util_mvd_video_decoder_raw_image[session][buffer_num]->data[0][(width * height * pixel_size) - 1] != 0x11)
 		{
 			// DEF_LOG_STRING("got a frame after mvdstdProcessVideoFrame()");
@@ -2059,9 +2059,9 @@ uint32_t Util_decoder_mvd_decode(uint8_t session)
 			result = mvdstdRenderVideoFrame(NULL, false);
 
 			//If any of them got changed, it means MVD service wrote the frame data to the buffer.
-			if(util_mvd_video_decoder_raw_image[session][buffer_num]->data[0][0] != 0x11
+			if(util_mvd_video_decoder_raw_image[session][buffer_num]->data[0][1] != 0x11
 			|| util_mvd_video_decoder_raw_image[session][buffer_num]->data[0][(width * pixel_size) - 1] != 0x11
-			|| util_mvd_video_decoder_raw_image[session][buffer_num]->data[0][(width * height * pixel_size) - (width * pixel_size)] != 0x11
+			|| util_mvd_video_decoder_raw_image[session][buffer_num]->data[0][(width * height * pixel_size) - (width * pixel_size) + 1] != 0x11
 			|| util_mvd_video_decoder_raw_image[session][buffer_num]->data[0][(width * height * pixel_size) - 1] != 0x11)
 			{
 				// DEF_LOG_STRING("got a frame after mvdstdRenderVideoFrame()");

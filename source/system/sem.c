@@ -2014,7 +2014,7 @@ void Sem_main(void)
 				double installed_size_mb = (sem_installed_size / 1000.0 / 1000.0);
 				double total_size_mb = (sem_total_cia_size / 1000.0 / 1000.0);
 
-				Util_str_format(&format_str, "%.2f%%", (installed_size_mb / total_size_mb));
+				Util_str_format(&format_str, "%.2f%%", ((installed_size_mb / total_size_mb) * 100));
 			}
 
 			//Status.

@@ -85,7 +85,7 @@ uint32_t Util_speaker_set_audio_info(uint8_t play_ch, uint8_t music_ch, uint32_t
 	ndspChnSetRate(play_ch, sample_rate);
 	for(uint32_t i = 0; i < DEF_SPEAKER_MAX_BUFFERS; i++)
 	{
-		free(util_ndsp_buffer[play_ch][i].data_pcm16);
+		linearFree(util_ndsp_buffer[play_ch][i].data_pcm16);//NDSP requires linear RAM.
 		util_ndsp_buffer[play_ch][i].data_pcm16 = NULL;
 	}
 	memset(util_ndsp_buffer[play_ch], 0x00, sizeof(util_ndsp_buffer[play_ch]));
@@ -118,7 +118,7 @@ uint32_t Util_speaker_add_buffer(uint8_t play_ch, const uint8_t* buffer, uint32_
 		if(util_ndsp_buffer[play_ch][i].status == NDSP_WBUF_FREE || util_ndsp_buffer[play_ch][i].status == NDSP_WBUF_DONE)
 		{
 			//Free unused data if exist.
-			free(util_ndsp_buffer[play_ch][i].data_pcm16);
+			linearFree(util_ndsp_buffer[play_ch][i].data_pcm16);//NDSP requires linear RAM.
 			util_ndsp_buffer[play_ch][i].data_pcm16 = NULL;
 
 			if(free_queue == UINT32_MAX)
@@ -132,7 +132,8 @@ uint32_t Util_speaker_add_buffer(uint8_t play_ch, const uint8_t* buffer, uint32_
 		goto try_again;
 	}
 
-	util_ndsp_buffer[play_ch][free_queue].data_pcm16 = (int16_t*)malloc(size);
+	//NDSP requires data to be allocated on linear RAM.
+	util_ndsp_buffer[play_ch][free_queue].data_pcm16 = (int16_t*)linearAlloc(size);
 	if(!util_ndsp_buffer[play_ch][free_queue].data_pcm16)
 		goto out_of_memory;
 
@@ -208,7 +209,7 @@ void Util_speaker_clear_buffer(uint8_t play_ch)
 	ndspChnWaveBufClear(play_ch);
 	for(uint32_t i = 0; i < DEF_SPEAKER_MAX_BUFFERS; i++)
 	{
-		free(util_ndsp_buffer[play_ch][i].data_pcm16);
+		linearFree(util_ndsp_buffer[play_ch][i].data_pcm16);//NDSP requires linear RAM.
 		util_ndsp_buffer[play_ch][i].data_pcm16 = NULL;
 	}
 }

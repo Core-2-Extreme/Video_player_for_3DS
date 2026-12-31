@@ -816,7 +816,8 @@ uint32_t Util_decoder_mvd_init(uint8_t session, bool is_bgr888)
 	util_mvd_video_decoder_bgr888 = is_bgr888;
 
 	util_mvd_video_decoder_packet_size = (1000 * 256);
-	util_mvd_video_decoder_packet = (uint8_t*)malloc(util_mvd_video_decoder_packet_size);
+	//MVD requires data to be allocated on linear RAM.
+	util_mvd_video_decoder_packet = (uint8_t*)linearAlloc(util_mvd_video_decoder_packet_size);
 	if(!util_mvd_video_decoder_packet)
 		goto out_of_memory;
 
@@ -899,17 +900,17 @@ uint32_t Util_decoder_mvd_init(uint8_t session, bool is_bgr888)
 	return DEF_ERR_OUT_OF_MEMORY;
 
 	unsupported_levels:
-	free(util_mvd_video_decoder_packet);
+	linearFree(util_mvd_video_decoder_packet);//MVD requires linear RAM.
 	util_mvd_video_decoder_packet = NULL;
 	return DEF_ERR_OTHER;
 
 	nintendo_api_failed:
-	free(util_mvd_video_decoder_packet);
+	linearFree(util_mvd_video_decoder_packet);//MVD requires linear RAM.
 	util_mvd_video_decoder_packet = NULL;
 	return result;
 
 	nintendo_api_failed_1:
-	free(util_mvd_video_decoder_packet);
+	linearFree(util_mvd_video_decoder_packet);//MVD requires linear RAM.
 	util_mvd_video_decoder_packet = NULL;
 	mvdstdExit();
 	return result;
@@ -1921,14 +1922,15 @@ uint32_t Util_decoder_mvd_decode(uint8_t session)
 		goto ffmpeg_api_failed;
 	}
 
-	util_mvd_video_decoder_raw_image[session][buffer_num]->data[0] = (uint8_t*)malloc(width * height * pixel_size);
+	//MVD requires data to be allocated on linear RAM.
+	util_mvd_video_decoder_raw_image[session][buffer_num]->data[0] = (uint8_t*)linearAlloc(width * height * pixel_size);
 	if(!util_mvd_video_decoder_raw_image[session][buffer_num]->data[0])
 		goto out_of_memory;
 
 	if(util_video_decoder_packet[session][0]->size > (int32_t)util_mvd_video_decoder_packet_size)
 	{
 		util_mvd_video_decoder_packet_size = util_video_decoder_packet[session][0]->size;
-		free(util_mvd_video_decoder_packet);
+		linearFree(util_mvd_video_decoder_packet);//MVD requires linear RAM.
 		util_mvd_video_decoder_packet = NULL;
 		util_mvd_video_decoder_packet = (uint8_t*)malloc(util_mvd_video_decoder_packet_size);
 		if(!util_mvd_video_decoder_packet)
@@ -2411,7 +2413,7 @@ void Util_decoder_mvd_clear_raw_image(uint8_t session)
 	{
 		if(util_mvd_video_decoder_raw_image[session][i])
 		{
-			free(util_mvd_video_decoder_raw_image[session][i]->data[0]);
+			linearFree(util_mvd_video_decoder_raw_image[session][i]->data[0]);//MVD requires linear RAM.
 			for(uint8_t k = 0; k < AV_NUM_DATA_POINTERS; k++)
 				util_mvd_video_decoder_raw_image[session][i]->data[k] = NULL;
 		}
@@ -2679,7 +2681,7 @@ uint32_t Util_decoder_mvd_get_image(uint8_t** raw_data, double* current_pos, uin
 
 	if(util_mvd_video_decoder_raw_image[session][buffer_num])
 	{
-		free(util_mvd_video_decoder_raw_image[session][buffer_num]->data[0]);
+		linearFree(util_mvd_video_decoder_raw_image[session][buffer_num]->data[0]);//MVD requires linear RAM.
 		for(uint8_t i = 0; i < AV_NUM_DATA_POINTERS; i++)
 			util_mvd_video_decoder_raw_image[session][buffer_num]->data[i] = NULL;
 	}
@@ -2783,7 +2785,7 @@ void Util_decoder_mvd_skip_image(double* current_pos, uint8_t session)
 
 	if(util_mvd_video_decoder_raw_image[session][buffer_num])
 	{
-		free(util_mvd_video_decoder_raw_image[session][buffer_num]->data[0]);
+		linearFree(util_mvd_video_decoder_raw_image[session][buffer_num]->data[0]);//MVD requires linear RAM.
 		for(uint8_t i = 0; i < AV_NUM_DATA_POINTERS; i++)
 			util_mvd_video_decoder_raw_image[session][buffer_num]->data[i] = NULL;
 	}
@@ -2905,7 +2907,7 @@ static void Util_decoder_mvd_exit(uint8_t session)
 
 	util_mvd_video_decoder_init = false;
 	mvdstdExit();
-	free(util_mvd_video_decoder_packet);
+	linearFree(util_mvd_video_decoder_packet);//MVD requires linear RAM.
 	util_mvd_video_decoder_packet = NULL;
 	util_mvd_video_decoder_available_raw_image[session] = 0;
 	util_mvd_video_decoder_raw_image_ready_index[session] = 0;
@@ -2914,7 +2916,7 @@ static void Util_decoder_mvd_exit(uint8_t session)
 	{
 		if(util_mvd_video_decoder_raw_image[session][i])
 		{
-			free(util_mvd_video_decoder_raw_image[session][i]->data[0]);
+			linearFree(util_mvd_video_decoder_raw_image[session][i]->data[0]);//MVD requires linear RAM.
 			for(uint8_t k = 0; k < AV_NUM_DATA_POINTERS; k++)
 				util_mvd_video_decoder_raw_image[session][i]->data[k] = NULL;
 		}

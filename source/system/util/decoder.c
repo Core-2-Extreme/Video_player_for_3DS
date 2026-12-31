@@ -432,21 +432,12 @@ static int Util_decoder_video_allocate_buffer(AVCodecContext *avctx, AVFrame *fr
 			return -1;
 		}
 
-		for(uint8_t i = 0; i < AV_NUM_DATA_POINTERS; i++)
+		frame->buf[0] = av_buffer_create(buffer, buffer_size, Util_decoder_video_free, NULL, 0);
+		if(!frame->buf[0])
 		{
-			if(frame->data[i])
-			{
-				frame->buf[i] = av_buffer_create(frame->data[i], 0, Util_decoder_video_free, NULL, 0);
-				if(!frame->buf[i])
-				{
-					for(uint8_t k = 0; k < AV_NUM_DATA_POINTERS; k++)
-						frame->buf[k] = NULL;
-
-					free(buffer);
-					buffer = NULL;
-					return -1;
-				}
-			}
+			free(buffer);
+			buffer = NULL;
+			return -1;
 		}
 
 		return 0;

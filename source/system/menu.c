@@ -943,14 +943,14 @@ static uint32_t Menu_update_main_directory(void)
 	new_main_dir[sizeof(new_main_dir) - 1] = 0x00;
 
 	result = FSUSER_OpenArchive(&archive, ARCHIVE_SDMC, fsMakePath(PATH_EMPTY, ""));
-	if(result != DEF_SUCCESS)
+	if(result == DEF_SUCCESS)
 	{
 		result = FSUSER_OpenDirectory(&fs_handle, archive, fsMakePath(PATH_ASCII, old_main_dir));
-		if(result != DEF_SUCCESS)
+		if(result == DEF_SUCCESS)
 		{
 			FSDIR_Close(fs_handle);
 			result = FSUSER_RenameDirectory(archive, fsMakePath(PATH_ASCII, old_main_dir), archive, fsMakePath(PATH_ASCII, new_main_dir));
-			if(result != DEF_SUCCESS)
+			if(result == DEF_SUCCESS)
 				DEF_LOG_RESULT(FSUSER_RenameDirectory, false, result);
 		}
 		else//No old directory was found.

@@ -366,6 +366,8 @@ uint32_t Util_cam_set_fps(Cam_framerate fps_mode)
 		framerate = FRAME_RATE_15_TO_5;
 	else if(fps_mode == CAM_FPS_15_TO_10)
 		framerate = FRAME_RATE_15_TO_10;
+	else if(fps_mode == CAM_FPS_20_TO_5)
+		framerate = FRAME_RATE_20_TO_5;
 	else if(fps_mode == CAM_FPS_20_TO_10)
 		framerate = FRAME_RATE_20_TO_10;
 	else if(fps_mode == CAM_FPS_30_TO_10)

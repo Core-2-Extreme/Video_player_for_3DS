@@ -229,7 +229,7 @@ const char* Util_err_get_error_msg(uint32_t result)
 		case DEF_ERR_DISABLED:
 			return DEF_ERR_DISABLED_STR;
 		default:
-			return "Something went wrong (likely Nintendo API error).";
+			return DEF_ERR_NINTENDO_RETURNED_NOT_SUCCESS_STR;
 	}
 }
 

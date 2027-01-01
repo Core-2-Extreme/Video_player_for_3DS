@@ -108,7 +108,7 @@ yuv420p_to_rgb888le_asm:
 	//r10 = r7 * C(Y)
 	mul r10, r7, r10
 
-	convert_yub_b:
+	convert_yuv_b:
 		/*
 		r0 -> bgr pointer
 		r1 -> width
@@ -125,7 +125,7 @@ yuv420p_to_rgb888le_asm:
 		*/
 
 
-	convert_yub_g:
+	convert_yuv_g:
 		/*
 		r0 -> bgr pointer
 		r1 -> width
@@ -181,7 +181,7 @@ yuv420p_to_rgb888le_asm:
 		strb r5, [r11], #1
 		strb r6, [r11], #1
 
-	convert_yub_r:
+	convert_yuv_r:
 		/*
 		r0 -> bgr pointer
 		r1 -> width
@@ -246,7 +246,7 @@ yuv420p_to_rgb888le_asm:
 	//r12 = r5 * C(Y)
 	mul r12, r5, r12
 
-	convert_yub_bgr_1:
+	convert_yuv_bgr_1:
 		/*
 		r0 -> bgr pointer
 		r1 -> width
@@ -323,7 +323,7 @@ yuv420p_to_rgb888le_asm:
 	mul r12, r5, r12
 	add r3, r3, #2//update loop counter x
 
-	convert_yub_bgr_2:
+	convert_yuv_bgr_2:
 		/*
 		r0 -> bgr pointer
 		r1 -> width
@@ -399,7 +399,7 @@ yuv420p_to_rgb888le_asm:
 	//r12 = r5 * C(Y)
 	mul r12, r5, r12
 
-	convert_yub_bgr_3:
+	convert_yuv_bgr_3:
 		/*
 		r0 -> bgr pointer
 		r1 -> width

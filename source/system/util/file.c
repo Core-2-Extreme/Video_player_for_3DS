@@ -741,7 +741,7 @@ uint32_t Util_file_rename_directory(const char* dir_path, const char* new_dir_pa
 	result = FSUSER_RenameDirectory(archive, fsMakePath(PATH_UTF16, utf16_dir_path), archive, fsMakePath(PATH_UTF16, new_utf16_dir_path));
 	if (result != DEF_SUCCESS)
 	{
-		DEF_LOG_RESULT(FSUSER_RenameFile, false, result);
+		DEF_LOG_RESULT(FSUSER_RenameDirectory, false, result);
 		goto nintendo_api_failed;
 	}
 

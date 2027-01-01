@@ -2726,7 +2726,7 @@ void Vid_main(void)
 					x_offset = (MENU_BOX_X + MENU_SETTING_1_ITEM_SPACE_X);
 					y_offset = (vid_player.ui_y_offset + MENU_BOX_Y + MENU_SETTING_1_ITEM_SPACE_Y);
 					//Disable audio.
-					if(IS_Y_IN_BOX(x_offset, MENU_SETTING_1_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_SETTING_1_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
+					if(IS_X_IN_BOX(x_offset, MENU_SETTING_1_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_SETTING_1_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
 					{
 						uint32_t temp_color = (vid_player.state != PLAYER_STATE_IDLE ? disabled_color : color);
 						uint32_t temp_back_color = (vid_player.disable_audio_button.selected ? DEF_DRAW_CYAN : DEF_DRAW_WEAK_CYAN);
@@ -2743,7 +2743,7 @@ void Vid_main(void)
 
 					y_offset += (MENU_SETTING_1_ITEM_HEIGHT + MENU_SETTING_1_ITEM_SPACE_Y);
 					//Disable video.
-					if(IS_Y_IN_BOX(x_offset, MENU_SETTING_1_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_SETTING_1_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
+					if(IS_X_IN_BOX(x_offset, MENU_SETTING_1_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_SETTING_1_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
 					{
 						uint32_t temp_color = (vid_player.state != PLAYER_STATE_IDLE ? disabled_color : color);
 						uint32_t temp_back_color = (vid_player.disable_video_button.selected ? DEF_DRAW_CYAN : DEF_DRAW_WEAK_CYAN);
@@ -2760,7 +2760,7 @@ void Vid_main(void)
 
 					y_offset += (MENU_SETTING_1_ITEM_HEIGHT + MENU_SETTING_1_ITEM_SPACE_Y);
 					//Disable subtitle.
-					if(IS_Y_IN_BOX(x_offset, MENU_SETTING_1_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_SETTING_1_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
+					if(IS_X_IN_BOX(x_offset, MENU_SETTING_1_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_SETTING_1_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
 					{
 						uint32_t temp_color = (vid_player.state != PLAYER_STATE_IDLE ? disabled_color : color);
 						uint32_t temp_back_color = (vid_player.disable_subtitle_button.selected ? DEF_DRAW_CYAN : DEF_DRAW_WEAK_CYAN);
@@ -2777,7 +2777,7 @@ void Vid_main(void)
 
 					y_offset += (MENU_SETTING_1_ITEM_HEIGHT + MENU_SETTING_1_ITEM_SPACE_Y);
 					//Use HW decoding.
-					if(IS_Y_IN_BOX(x_offset, MENU_SETTING_1_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_SETTING_1_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
+					if(IS_X_IN_BOX(x_offset, MENU_SETTING_1_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_SETTING_1_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
 					{
 						uint32_t temp_color = ((!DEF_SEM_MODEL_IS_NEW(state.console_model) || vid_player.state != PLAYER_STATE_IDLE) ? disabled_color : color);
 						uint32_t temp_back_color = (vid_player.use_hw_decoding_button.selected ? DEF_DRAW_CYAN : DEF_DRAW_WEAK_CYAN);
@@ -2794,7 +2794,7 @@ void Vid_main(void)
 
 					y_offset += (MENU_SETTING_1_ITEM_HEIGHT + MENU_SETTING_1_ITEM_SPACE_Y);
 					//Use HW color conversion.
-					if(IS_Y_IN_BOX(x_offset, MENU_SETTING_1_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_SETTING_1_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
+					if(IS_X_IN_BOX(x_offset, MENU_SETTING_1_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_SETTING_1_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
 					{
 						uint32_t temp_color = ((!DEF_SEM_MODEL_IS_NEW(state.console_model) || vid_player.state != PLAYER_STATE_IDLE) ? disabled_color : color);
 						uint32_t temp_back_color = (vid_player.use_hw_color_conversion_button.selected ? DEF_DRAW_CYAN : DEF_DRAW_WEAK_CYAN);
@@ -2811,7 +2811,7 @@ void Vid_main(void)
 
 					y_offset += (MENU_SETTING_1_ITEM_HEIGHT + MENU_SETTING_1_ITEM_SPACE_Y);
 					//Use multi-threaded decoding (in software decoding).
-					if(IS_Y_IN_BOX(x_offset, MENU_SETTING_1_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_SETTING_1_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
+					if(IS_X_IN_BOX(x_offset, MENU_SETTING_1_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_SETTING_1_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
 					{
 						uint32_t temp_color = (vid_player.state != PLAYER_STATE_IDLE ? disabled_color : color);
 						uint32_t temp_back_color = (vid_player.use_multi_threaded_decoding_button.selected ? DEF_DRAW_CYAN : DEF_DRAW_WEAK_CYAN);
@@ -2828,7 +2828,7 @@ void Vid_main(void)
 
 					y_offset += (MENU_SETTING_1_ITEM_HEIGHT + MENU_SETTING_1_ITEM_SPACE_Y);
 					//Use RAW_PIXEL_BGR888 for video drawing.
-					if(IS_Y_IN_BOX(x_offset, MENU_SETTING_1_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_SETTING_1_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
+					if(IS_X_IN_BOX(x_offset, MENU_SETTING_1_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_SETTING_1_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
 					{
 						uint32_t temp_color = (vid_player.state != PLAYER_STATE_IDLE ? disabled_color : color);
 						uint32_t temp_back_color = (vid_player.use_bgr888_button.selected ? DEF_DRAW_CYAN : DEF_DRAW_WEAK_CYAN);
@@ -2845,7 +2845,7 @@ void Vid_main(void)
 
 					y_offset += (MENU_SETTING_1_ITEM_HEIGHT + MENU_SETTING_1_ITEM_SPACE_Y);
 					//Lower resolution.
-					if(IS_Y_IN_BOX(x_offset, MENU_SETTING_1_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_SETTING_1_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
+					if(IS_X_IN_BOX(x_offset, MENU_SETTING_1_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_SETTING_1_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
 					{
 						uint32_t temp_color = (vid_player.state != PLAYER_STATE_IDLE ? disabled_color : color);
 						uint32_t temp_back_color = (vid_player.lower_resolution_button.selected ? DEF_DRAW_CYAN : DEF_DRAW_WEAK_CYAN);
@@ -2862,7 +2862,7 @@ void Vid_main(void)
 
 					y_offset += (MENU_SETTING_1_ITEM_HEIGHT + MENU_SETTING_1_ITEM_SPACE_Y);
 					//Increment/decrement number of decoding threads.
-					if(IS_Y_IN_BOX(x_offset, MENU_SETTING_1_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_SETTING_1_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
+					if(IS_X_IN_BOX(x_offset, MENU_SETTING_1_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_SETTING_1_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
 					{
 						uint32_t temp_color = (vid_player.state != PLAYER_STATE_IDLE ? disabled_color : color);
 						uint32_t temp_back_color_decrement = (vid_player.decrement_num_of_threads_button.selected ? DEF_DRAW_CYAN : DEF_DRAW_WEAK_CYAN);
@@ -2953,7 +2953,7 @@ void Vid_main(void)
 					}
 
 					//Compressed buffer button.
-					if(IS_Y_IN_BOX(x_offset, MENU_INFO_LEFT_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_INFO_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
+					if(IS_X_IN_BOX(x_offset, MENU_INFO_LEFT_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_INFO_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
 					{
 						uint32_t temp_color = (vid_player.show_packet_buffer_graph ? DEF_DRAW_MAGENTA : color);
 						uint32_t temp_back_color = (vid_player.show_packet_buffer_graph_button.selected ? DEF_DRAW_LIME : DEF_DRAW_WEAK_LIME);
@@ -2970,7 +2970,7 @@ void Vid_main(void)
 
 					y_offset += (MENU_INFO_ITEM_HEIGHT + MENU_INFO_ITEM_SPACE_Y);
 					//Raw video buffer button.
-					if(IS_Y_IN_BOX(x_offset, MENU_INFO_LEFT_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_INFO_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
+					if(IS_X_IN_BOX(x_offset, MENU_INFO_LEFT_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_INFO_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
 					{
 						uint16_t buffer_health = 0;
 						uint32_t buffer_health_ms = 0;
@@ -2998,7 +2998,7 @@ void Vid_main(void)
 
 					y_offset += (MENU_INFO_ITEM_HEIGHT + MENU_INFO_ITEM_SPACE_Y);
 					//Raw audio buffer button.
-					if(IS_Y_IN_BOX(x_offset, MENU_INFO_LEFT_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_INFO_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
+					if(IS_X_IN_BOX(x_offset, MENU_INFO_LEFT_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_INFO_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
 					{
 						//3DS only supports up to 2ch.
 						uint8_t playing_audio_ch = ((vid_player.audio_info[vid_player.selected_audio_track].ch > 2) ? 2 : vid_player.audio_info[vid_player.selected_audio_track].ch);
@@ -3026,7 +3026,7 @@ void Vid_main(void)
 
 					y_offset += (MENU_INFO_ITEM_HEIGHT + MENU_INFO_ITEM_SPACE_Y);
 					//Deadline text.
-					if(IS_Y_IN_BOX(x_offset, MENU_INFO_LEFT_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_INFO_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
+					if(IS_X_IN_BOX(x_offset, MENU_INFO_LEFT_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_INFO_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
 					{
 						//Only display EYE_LEFT info.
 						Util_str_format(&format_str, "Deadline: %.2fms", vid_player.video_frametime[EYE_LEFT]);
@@ -3035,7 +3035,7 @@ void Vid_main(void)
 
 					y_offset += (MENU_INFO_ITEM_HEIGHT + MENU_INFO_ITEM_SPACE_Y);
 					//Decoding time button.
-					if(IS_Y_IN_BOX(x_offset, MENU_INFO_LEFT_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_INFO_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
+					if(IS_X_IN_BOX(x_offset, MENU_INFO_LEFT_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_INFO_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
 					{
 						uint32_t temp_color = (vid_player.show_decoding_graph ? DEF_DRAW_RED : color);
 						uint32_t temp_back_color = (vid_player.show_decode_graph_button.selected ? DEF_DRAW_LIME : DEF_DRAW_WEAK_LIME);
@@ -3053,7 +3053,7 @@ void Vid_main(void)
 
 					y_offset += (MENU_INFO_ITEM_HEIGHT + MENU_INFO_ITEM_SPACE_Y);
 					//Audio decoding time.
-					if(IS_Y_IN_BOX(x_offset, MENU_INFO_LEFT_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_INFO_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
+					if(IS_X_IN_BOX(x_offset, MENU_INFO_LEFT_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_INFO_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
 					{
 						uint32_t temp_color = (vid_player.show_decoding_graph ? DEF_DRAW_PURPLE : color);
 
@@ -3063,7 +3063,7 @@ void Vid_main(void)
 
 					y_offset += (MENU_INFO_ITEM_HEIGHT + MENU_INFO_ITEM_SPACE_Y);
 					//Color conversion button.
-					if(IS_Y_IN_BOX(x_offset, MENU_INFO_LEFT_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_INFO_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
+					if(IS_X_IN_BOX(x_offset, MENU_INFO_LEFT_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_INFO_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
 					{
 						uint32_t temp_color = (vid_player.show_color_conversion_graph ? DEF_DRAW_BLUE : color);
 						uint32_t temp_back_color = (vid_player.show_color_conversion_graph_button.selected ? DEF_DRAW_LIME : DEF_DRAW_WEAK_LIME);
@@ -3081,17 +3081,17 @@ void Vid_main(void)
 
 					y_offset += (MENU_INFO_ITEM_HEIGHT + MENU_INFO_ITEM_SPACE_Y);
 					//Decoding speed note.
-					if(IS_Y_IN_BOX(x_offset, MENU_INFO_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_INFO_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
+					if(IS_X_IN_BOX(x_offset, MENU_INFO_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_INFO_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
 						Draw_c("The values below are unsuitable for benchmarking", x_offset, y_offset, FONT_SIZE_INFO, color);
 
 					y_offset += (MENU_INFO_ITEM_HEIGHT + MENU_INFO_ITEM_SPACE_Y);
 					//Decoding speed note.
-					if(IS_Y_IN_BOX(x_offset, MENU_INFO_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_INFO_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
+					if(IS_X_IN_BOX(x_offset, MENU_INFO_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_INFO_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
 						Draw_c("if frame level multi-threaded decoding is enabled.", x_offset, y_offset, FONT_SIZE_INFO, color);
 
 					y_offset += (MENU_INFO_ITEM_HEIGHT + MENU_INFO_ITEM_SPACE_Y);
 					//Average decoding speed (recent).
-					if(IS_Y_IN_BOX(x_offset, MENU_INFO_LEFT_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_INFO_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
+					if(IS_X_IN_BOX(x_offset, MENU_INFO_LEFT_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_INFO_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
 					{
 						double recent_avg_fps = 0;
 
@@ -3104,7 +3104,7 @@ void Vid_main(void)
 
 					//Average decoding speed.
 					y_offset += (MENU_INFO_ITEM_HEIGHT + MENU_INFO_ITEM_SPACE_Y);
-					if(IS_Y_IN_BOX(x_offset, MENU_INFO_LEFT_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_INFO_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
+					if(IS_X_IN_BOX(x_offset, MENU_INFO_LEFT_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_INFO_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
 					{
 						double avg_fps = 0;
 
@@ -3122,7 +3122,7 @@ void Vid_main(void)
 
 					y_offset += (MENU_INFO_ITEM_HEIGHT + MENU_INFO_ITEM_SPACE_Y);
 					//Total frames text.
-					if(IS_Y_IN_BOX(x_offset, MENU_INFO_RIGHT_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_INFO_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
+					if(IS_X_IN_BOX(x_offset, MENU_INFO_RIGHT_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_INFO_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
 					{
 						Util_str_format(&format_str, "Frames: %" PRIu32, vid_player.total_frames);
 						Draw(&format_str, x_offset, y_offset, FONT_SIZE_INFO, color);
@@ -3136,7 +3136,7 @@ void Vid_main(void)
 
 					y_offset += (MENU_INFO_ITEM_HEIGHT + MENU_INFO_ITEM_SPACE_Y);
 					//Decoding mode text.
-					if(IS_Y_IN_BOX(x_offset, MENU_INFO_RIGHT_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_INFO_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
+					if(IS_X_IN_BOX(x_offset, MENU_INFO_RIGHT_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_INFO_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
 					{
 						Util_str_format(&format_str, "HW decoding: %s", ((vid_player.sub_state & PLAYER_SUB_STATE_HW_DECODING) ? "yes" : "no"));
 						Draw(&format_str, x_offset, y_offset, FONT_SIZE_INFO, color);
@@ -3144,7 +3144,7 @@ void Vid_main(void)
 
 					y_offset += (MENU_INFO_ITEM_HEIGHT + MENU_INFO_ITEM_SPACE_Y);
 					//Thread mode text.
-					if(IS_Y_IN_BOX(x_offset, MENU_INFO_RIGHT_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_INFO_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
+					if(IS_X_IN_BOX(x_offset, MENU_INFO_RIGHT_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_INFO_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
 					{
 						//Only display EYE_LEFT info.
 						uint8_t thread_mode_index = ((vid_player.sub_state & PLAYER_SUB_STATE_HW_DECODING) ? 0 : vid_player.video_info[EYE_LEFT].thread_type);
@@ -3156,7 +3156,7 @@ void Vid_main(void)
 
 					y_offset += (MENU_INFO_ITEM_HEIGHT + MENU_INFO_ITEM_SPACE_Y);
 					//Conversion mode text.
-					if(IS_Y_IN_BOX(x_offset, MENU_INFO_RIGHT_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_INFO_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
+					if(IS_X_IN_BOX(x_offset, MENU_INFO_RIGHT_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_INFO_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
 					{
 						bool is_hw = ((vid_player.sub_state & PLAYER_SUB_STATE_HW_DECODING) || (vid_player.sub_state & PLAYER_SUB_STATE_HW_CONVERSION));
 
@@ -3172,7 +3172,7 @@ void Vid_main(void)
 
 					y_offset += (MENU_INFO_ITEM_HEIGHT + MENU_INFO_ITEM_SPACE_Y);
 					//Minimum decoding speed.
-					if(IS_Y_IN_BOX(x_offset, MENU_INFO_RIGHT_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_INFO_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
+					if(IS_X_IN_BOX(x_offset, MENU_INFO_RIGHT_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_INFO_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
 					{
 						double min_fps = 0;
 
@@ -3185,7 +3185,7 @@ void Vid_main(void)
 
 					y_offset += (MENU_INFO_ITEM_HEIGHT + MENU_INFO_ITEM_SPACE_Y);
 					//Maximum decoding speed.
-					if(IS_Y_IN_BOX(x_offset, MENU_INFO_RIGHT_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_INFO_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
+					if(IS_X_IN_BOX(x_offset, MENU_INFO_RIGHT_ITEM_WIDTH, MENU_BOX_X, MENU_BOX_X_END) && IS_Y_IN_BOX(y_offset, MENU_INFO_ITEM_HEIGHT, MENU_BOX_Y, MENU_BOX_Y_END))
 					{
 						double max_fps = 0;
 

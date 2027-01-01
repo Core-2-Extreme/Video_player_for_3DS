@@ -1130,7 +1130,7 @@ uint32_t Util_base64_encode(const char* text, Str_data* encoded_text)
 	openssl_result = BIO_write(encoded_data, &null_terminator, sizeof(null_terminator));
 	if(openssl_result != sizeof(null_terminator))
 	{
-		DEF_LOG_RESULT(BIO_puts, false, openssl_result);
+		DEF_LOG_RESULT(BIO_write, false, openssl_result);
 		goto openssl_api_failed;
 	}
 

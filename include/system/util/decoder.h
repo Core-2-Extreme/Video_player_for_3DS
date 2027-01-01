@@ -151,7 +151,7 @@ uint32_t Util_decoder_ready_audio_packet(uint8_t packet_index, uint8_t session);
  * @return On success DEF_SUCCESS, on failure DEF_ERR_*.
  * @warning Thread dangerous (untested).
 */
-uint32_t Util_decoder_ready_video_packet(int8_t packet_index, int8_t session);
+uint32_t Util_decoder_ready_video_packet(uint8_t packet_index, uint8_t session);
 
 /**
  * @brief Ready subtitle packet for decoding.

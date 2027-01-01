@@ -227,7 +227,7 @@ uint32_t Util_file_load_from_rom(const char* file_name, const char* dir_path, ui
 	uint32_t result = DEF_ERR_OTHER;
 	uint64_t file_size = 0;
 	size_t max_read_size = 0;
-	FILE* handle = 0;
+	FILE* handle = NULL;
 	Str_data path = { 0, };
 
 	if(!file_name || !dir_path || !read_data || max_size == 0 || !read_size || strlen(file_name) == 0 || strlen(dir_path) == 0)

@@ -421,7 +421,7 @@ uint32_t Util_converter_convert_audio(Converter_audio_parameters* parameters)
 uint32_t Util_converter_yuv420p_to_rgb565le(const uint8_t* yuv420p, uint8_t** rgb565le, uint32_t width, uint32_t height)
 {
 	uint32_t index = 0;
-	uint8_t y[4] = { 0, }, u = 0, v = 0, r[4] = { 0, }, g[4] = { 0, }, b[4] = { 0, };
+	uint8_t y = 0, u = 0, v = 0, r = 0, g = 0, b = 0;
 	const uint8_t* ybase = NULL;
 	const uint8_t* ubase = NULL;
 	const uint8_t* vbase = NULL;
@@ -443,17 +443,17 @@ uint32_t Util_converter_yuv420p_to_rgb565le(const uint8_t* yuv420p, uint8_t** rg
 		for (uint32_t w = 0; w < width; w++)
 		{
 			//YYYYYYYYUUVV
-			y[0] = ybase[w + h * width];
+			y = ybase[w + h * width];
 			u = ubase[h / 2 * width / 2 + (w / 2)];
 			v = vbase[h / 2 * width / 2 + (w / 2)];
-			b[0] = YUV2B(y[0], u);
-			g[0] = YUV2G(y[0], u, v);
-			r[0] = YUV2R(y[0], v);
-			b[0] = b[0] >> 3;
-			g[0] = g[0] >> 2;
-			r[0] = r[0] >> 3;
-			(*rgb565le)[index++] = (g[0] & 0x07) << 5 | b[0];
-			(*rgb565le)[index++] = (g[0] & 0x38) >> 3 | (r[0] & 0x1F) << 3;
+			b = YUV2B(y, u);
+			g = YUV2G(y, u, v);
+			r = YUV2R(y, v);
+			b = (b >> 3);
+			g = (g >> 2);
+			r = (r >> 3);
+			(*rgb565le)[index++] = ((g & 0x07) << 5 | b);
+			(*rgb565le)[index++] = ((g & 0x38) >> 3 | (r & 0x1F) << 3);
 		}
 	}
 
@@ -469,7 +469,7 @@ uint32_t Util_converter_yuv420p_to_rgb565le(const uint8_t* yuv420p, uint8_t** rg
 uint32_t Util_converter_yuv420p_to_bgr888(const uint8_t* yuv420p, uint8_t** bgr888, uint32_t width, uint32_t height)
 {
 	uint32_t index = 0;
-	uint8_t y[4] = { 0, }, u = 0, v = 0;
+	uint8_t y = 0, u = 0, v = 0;
 	const uint8_t* ybase = NULL;
 	const uint8_t* ubase = NULL;
 	const uint8_t* vbase = NULL;
@@ -491,13 +491,13 @@ uint32_t Util_converter_yuv420p_to_bgr888(const uint8_t* yuv420p, uint8_t** bgr8
 		for (uint32_t w = 0; w < width; w++)
 		{
 			//YYYYYYYYUUVV
-			y[0] = *ybase++;
+			y = *ybase++;
 			u = ubase[h / 2 * width / 2 + (w / 2)];
 			v = vbase[h / 2 * width / 2 + (w / 2)];
 
-			(*bgr888)[index++] = YUV2B(y[0], u);
-			(*bgr888)[index++] = YUV2G(y[0], u, v);
-			(*bgr888)[index++] = YUV2R(y[0], v);
+			(*bgr888)[index++] = YUV2B(y, u);
+			(*bgr888)[index++] = YUV2G(y, u, v);
+			(*bgr888)[index++] = YUV2R(y, v);
 		}
 	}
 

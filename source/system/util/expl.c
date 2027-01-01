@@ -849,7 +849,7 @@ void Util_expl_read_dir_thread(void* arg)
 			{
 				//Non-root directory has a directory named "Go to parent directory".
 				uint8_t offset = (is_root_dir ? 0 : 1);
-				uint32_t loop = 0;
+				uint32_t num_of_files = 0;
 				//We don't want to fly our stack.
 				static Util_expl_file_compare sort_cache[DEF_EXPL_MAX_FILES] = { 0, };
 
@@ -862,18 +862,18 @@ void Util_expl_read_dir_thread(void* arg)
 
 				qsort(sort_cache, detected_files, sizeof(Util_expl_file_compare), Util_expl_compare_name);
 
-				loop = (uint32_t)Util_min((offset + detected_files), DEF_EXPL_MAX_FILES);
-				for(uint32_t i = offset, source_index = 0; i < loop; i++)
+				num_of_files = (uint32_t)Util_min((offset + detected_files), DEF_EXPL_MAX_FILES);
+				for(uint32_t i = offset, source_index = 0; i < num_of_files; i++)
 				{
 					Util_str_set(&util_expl_files.name[i], sort_cache[source_index].name.buffer);
 					util_expl_files.type[i] = sort_cache[source_index].type;
 					source_index++;
 				}
 
-				util_expl_num_of_files = (detected_files + offset);
+				util_expl_num_of_files = num_of_files;
 			}
-			else
-				util_expl_num_of_files = 1;
+			else//Non-root directory has a directory named "Go to parent directory".
+				util_expl_num_of_files = (is_root_dir ? 0 : 1);
 
 			for(uint32_t i = 0; i < DEF_EXPL_MAX_FILES; i++)
 				Util_str_free(&files.name[i]);

@@ -21,20 +21,20 @@ void Exfont_exit(void);
 /**
  * @brief Query external font name.
  * Always return empty string if external font API is not initialized.
- * @param exfont_num (in) External font index.
+ * @param exfont_id (in) External font index.
  * @return External font name.
  * @warning Thread dangerous (untested).
 */
-const char* Exfont_query_external_font_name(uint16_t exfont_num);
+const char* Exfont_query_external_font_name(uint16_t exfont_id);
 
 /**
  * @brief Check whether external font is loaded (ready).
  * Always return false if external font API is not initialized.
- * @param exfont_num (in) External font index.
+ * @param exfont_id (in) External font index.
  * @return True if external font is loaded, otherwise false.
  * @warning Thread dangerous (untested).
 */
-bool Exfont_is_loaded_external_font(uint16_t exfont_num);
+bool Exfont_is_loaded_external_font(uint16_t exfont_id);
 
 /**
  * @brief Check whether external font is loading.
@@ -57,11 +57,11 @@ bool Exfont_is_unloading_external_font(void);
  * Do nothing if external font API is not initialized.
  * Actual loading/unloading won't happen until you call
  * Exfont_request_load_external_font()/Exfont_request_unload_external_font().
- * @param exfont_num (in) External font index.
+ * @param exfont_id (in) External font index.
  * @param flag (in) When true, external font request state will be set to true, otherwise set to false.
  * @warning Thread dangerous (untested).
 */
-void Exfont_set_external_font_request_state(uint16_t exfont_num, bool flag);
+void Exfont_set_external_font_request_state(uint16_t exfont_id, bool flag);
 
 /**
  * @brief Load external font.

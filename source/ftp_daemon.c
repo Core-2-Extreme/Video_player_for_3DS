@@ -1651,10 +1651,10 @@ static uint32_t Ftpd_ui_client_data_init(Ftpd_ui_client_data* ui_data)
 {
 	uint32_t result = DEF_ERR_OTHER;
 
-	memset(ui_data, 0x00, sizeof(Ftpd_ui_client_data));
 	for(uint8_t i = 0; i < MAX_CLIENTS; i++)
 	{
-		ui_data->last_cmd = FTP_COMMAND_INVALID;
+		memset(&ui_data[i], 0x00, sizeof(Ftpd_ui_client_data));
+		ui_data[i].last_cmd = FTP_COMMAND_INVALID;
 
 		result = Util_str_init(&ui_data[i].last_arg);
 		if(result != DEF_SUCCESS)

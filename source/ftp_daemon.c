@@ -699,7 +699,7 @@ void Ftpd_main(void)
 						Util_str_format_append(&temp_text, DEF_STR_NEVER_NULL(&ftpd_msg[MSG_CLIENT_INFO_LAST_RES]), DEF_STR_NEVER_NULL(&ui_data->last_res));
 
 						//Sent or received size depending on state.
-						if(ui_data->last_cmd == FTP_COMMAND_STOR || ui_data->last_cmd == FTP_COMMAND_STRU || ui_data->last_cmd == FTP_COMMAND_APPE)
+						if(ui_data->last_cmd == FTP_COMMAND_STOR || ui_data->last_cmd == FTP_COMMAND_STOU || ui_data->last_cmd == FTP_COMMAND_APPE)
 						{
 							//Received size.
 							Util_format_size(ui_data->received, &size_str);

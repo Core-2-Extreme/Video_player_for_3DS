@@ -2432,7 +2432,7 @@ void Sem_main(void)
 				else
 					Util_str_set(&format_str, DEF_STR_NEVER_NULL(&sem_msg[MSG_BATTERY_REMAINING_DISCHARGE]));
 
-				Util_str_format_append(&format_str, "%02" PRIu16 ":%02" PRIu16, hours, minutes);
+				Util_str_format_append(&format_str, "%02" PRIu8 ":%02" PRIu8, hours, minutes);
 			}
 			Sem_sub_title(&format_str, draw_x, draw_y, color, BATTERY_X_START, BATTERY_X_END, BATTERY_Y_START, BATTERY_Y_END);
 			draw_y += (SUB_TITLE_HEIGHT + BATTERY_SPACE_Y);

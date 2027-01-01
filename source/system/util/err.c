@@ -353,7 +353,7 @@ static void Util_err_save_callback(void)
 
 		if(Util_str_is_valid(&file_name) && Util_str_is_valid(&save_data))
 		{
-			Util_str_format(&file_name, "%04" PRIu16 "_%02" PRIu8 "_%02" PRIu8 "_%02" PRIu8 "_%02" PRIu8 "_%02" PRIu8 ".txt",
+			Util_str_format(&file_name, "%04d_%02d_%02d_%02d_%02d_%02d.txt",
 			time->tm_year, time->tm_mon, time->tm_mday, time->tm_hour, time->tm_min, time->tm_sec);
 
 			Util_str_format(&save_data, "\n\n##ERROR MESSAGE##\n%s\n%s\n%s\n%s\n",

@@ -244,7 +244,7 @@ typedef struct
 	uint32_t my_global_address_passive;				//My global IP address (for passive mode).
 	Ftp_command pending_command;					//Pending command.
 	Ftp_response response;							//Response code.
-	Ftp_list list;									//Data for LIST/NLIST commands.
+	Ftp_list list;									//Data for LIST/NLST commands.
 	Ftp_rename rename;								//Data for RNFR/RNTO commands.
 	Ftp_retrieve retrieve;							//Data for RETR command.
 	Ftp_store store;								//Data for STOR/STOU/APPE commands.
@@ -256,7 +256,7 @@ typedef struct
 	struct pollfd control_handle;					//Socket for control connection.
 	struct pollfd data_handle;						//Socket for data connection.
 	struct sockaddr_in control_address;				//IP address for control connection.
-	struct sockaddr_in data_address;				//IP address data connection.
+	struct sockaddr_in data_address;				//IP address for data connection.
 	void* user_data;								//User data.
 } Ftp_client;
 

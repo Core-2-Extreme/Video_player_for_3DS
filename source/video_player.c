@@ -343,7 +343,7 @@
 #define FONT_SIZE_OSD								(float)(13.50)	//Font size for OSD messages in px.
 #define FONT_SIZE_MEDIA_INFO						(float)(13.50)	//Font size for media info in px.
 #define FONT_SIZE_SETTING_0							(float)(15.00)	//Font size for settings 0 buttons in px.
-#define FONT_SIZE_SETTING_0_MOVE_DE_WORKAROUND		(float)(13.50)	//Font size for move content mode in German (temporal workaround) in px.
+#define FONT_SIZE_SETTING_0_MOVE_DE_WORKAROUND		(float)(13.50)	//Font size for move content mode in German (temporary workaround) in px.
 #define FONT_SIZE_SETTING_1							(float)(12.75)	//Font size for settings 1 buttons in px.
 #define FONT_SIZE_INFO								(float)(12.75)	//Font size for debug info in px.
 #define FONT_SIZE_NUM_OF_THREADS_CHANGE				(float)(18.00)	//Font size for number of threads increment/decrement buttons in px.
@@ -369,7 +369,7 @@ typedef enum
 	DECODE_THREAD_INCREASE_KEEP_RAM_REQUEST,		//Increase amount of RAM to keep request.
 
 	READ_PACKET_THREAD_READ_PACKET_REQUEST,			//Read a file request.
-	READ_PACKET_THREAD_SEEK_REQUEST,				//Seek request (from decode theread).
+	READ_PACKET_THREAD_SEEK_REQUEST,				//Seek request (from decode thread).
 	READ_PACKET_THREAD_ABORT_REQUEST,				//Stop request.
 
 	DECODE_VIDEO_THREAD_DECODE_REQUEST,				//Decode a frame request.
@@ -648,7 +648,7 @@ typedef struct
 
 	//Subtitle.
 	uint8_t num_of_subtitle_tracks;					//Number of subtitle tracks for current file.
-	uint8_t selected_subtitle_track_cache;			//Selected subtitle track cache, this is used when user is selecting audio track.
+	uint8_t selected_subtitle_track_cache;			//Selected subtitle track cache, this is used when user is selecting subtitle track.
 	uint8_t selected_subtitle_track;				//Selected subtitle track.
 	uint8_t subtitle_index;							//Next subtitle index for subtitle_data.
 	double subtitle_x_offset;						//X (horizontal) offset for text subtitle.
@@ -2644,7 +2644,7 @@ void Vid_main(void)
 
 						Util_str_format(&format_str, "%s%s", DEF_STR_NEVER_NULL(&vid_msg[MSG_MOVE_MODE]), DEF_STR_NEVER_NULL(&vid_msg[current_move_content_mode]));
 
-						//Temporal workaround for UI overflow.
+						//Temporary workaround for UI overflow.
 						if(strcmp(config.lang, "de") == 0)
 						{
 							Draw_with_background(&format_str, x_offset, y_offset, FONT_SIZE_SETTING_0_MOVE_DE_WORKAROUND, color, DRAW_X_ALIGN_LEFT, DRAW_Y_ALIGN_CENTER,

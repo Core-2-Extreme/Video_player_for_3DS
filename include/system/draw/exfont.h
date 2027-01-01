@@ -90,8 +90,8 @@ void Exfont_text_parse_ignore_rtl(const char* source_string, Exfont_one_char out
 /**
  * @brief Parse text data.
  * @param source_string (in) Text.
- * @param part_string (out) Array for parsed text.
- * @param max_loop (in) Number of array for part_string.
+ * @param out_string (out) Array for parsed text.
+ * @param max_loop (in) Number of array for out_string.
  * @param out_element (out) Parsed number of characters.
  * @note Thread safe.
 */

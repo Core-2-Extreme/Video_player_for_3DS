@@ -323,7 +323,7 @@ void Exfont_text_parse(const char* source_string, Exfont_one_char out_string[], 
 			memcpy(one_char.buffer, &source_string[offset], parse_string_length);
 			one_char.buffer[parse_string_length] = 0x0;
 
-			//Sort for RTL characters, currently only Arabic and Armenian are supported.
+			//Sort for RTL characters.
 			if((parse_string_length == 2 && strcmp(one_char.buffer, right_to_left_sample[0].buffer) > 0
 			&& strcmp(one_char.buffer, right_to_left_sample[1].buffer) < 0))
 			{
@@ -1297,7 +1297,7 @@ float y_min, float y_max, float base_size, float x_scale, float y_scale, uint32_
 		else if(length == 4)
 		{
 			if(character->buffer[0] != 0xF0 || character->buffer[1] != 0x9F
-			|| character->buffer[3] < 0x80 || character->buffer[3] > 0xBf)
+			|| character->buffer[3] < 0x80 || character->buffer[3] > 0xBF)
 				unknown = true;
 			else
 			{

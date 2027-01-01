@@ -527,7 +527,7 @@ uint32_t Util_decoder_open_file(const char* path, uint8_t* num_of_audio_tracks, 
 
 	if(audio_index == 0 && video_index == 0 && subtitle_index == 0)
 	{
-		DEF_LOG_STRING("No audio and video were found.");
+		DEF_LOG_STRING("No audio, video and subtitle were found.");
 		goto other;
 	}
 
@@ -1465,7 +1465,7 @@ uint32_t Util_decoder_ready_audio_packet(uint8_t packet_index, uint8_t session)
 	return DEF_ERR_FFMPEG_RETURNED_NOT_SUCCESS;
 }
 
-uint32_t Util_decoder_ready_video_packet(int8_t packet_index, int8_t session)
+uint32_t Util_decoder_ready_video_packet(uint8_t packet_index, uint8_t session)
 {
 	int32_t ffmpeg_result = 0;
 
@@ -1718,10 +1718,11 @@ uint32_t Util_decoder_audio_decode(uint32_t* samples, uint8_t** raw_data, double
 	}
 
 	timebase = av_q2d(util_decoder_format_context[session]->streams[util_audio_decoder_stream_num[session][packet_index]]->time_base);
+	//Calc pos.
 	if(timebase != 0)
-		*current_pos = (double)util_audio_decoder_packet[session][packet_index]->dts * timebase * 1000;//calc pos
+		*current_pos = (double)util_audio_decoder_packet[session][packet_index]->dts * timebase * 1000;
 	else
-		*current_pos = current_frame * ((1000.0 / util_audio_decoder_raw_data[session][packet_index]->sample_rate) * util_audio_decoder_raw_data[session][packet_index]->nb_samples);//calc pos
+		*current_pos = current_frame * ((1000.0 / util_audio_decoder_raw_data[session][packet_index]->sample_rate) * util_audio_decoder_raw_data[session][packet_index]->nb_samples);
 
 	copy_size_per_ch = util_audio_decoder_raw_data[session][packet_index]->nb_samples * util_audio_decoder_sample_format_size_table[util_audio_decoder_context[session][packet_index]->sample_fmt];
 	free(*raw_data);
@@ -2215,9 +2216,10 @@ uint32_t Util_decoder_subtitle_decode(Media_s_data* subtitle_data, uint8_t packe
 	if(decoded > 0)
 	{
 		timebase = av_q2d(util_decoder_format_context[session]->streams[util_subtitle_decoder_stream_num[session][packet_index]]->time_base);
+		//Calc pos.
 		if(timebase != 0)
 		{
-			subtitle_data->start_time = ((double)util_subtitle_decoder_packet[session][packet_index]->dts * timebase * 1000);//Calc pos.
+			subtitle_data->start_time = ((double)util_subtitle_decoder_packet[session][packet_index]->dts * timebase * 1000);
 			subtitle_data->end_time = subtitle_data->start_time + (util_subtitle_decoder_packet[session][packet_index]->duration * timebase * 1000);
 		}
 
@@ -2481,15 +2483,16 @@ uint32_t Util_decoder_video_get_image(uint8_t** raw_data, double* current_pos, u
 		current_frame = (double)util_video_decoder_raw_image[session][packet_index][buffer_num]->pts / util_video_decoder_raw_image[session][packet_index][buffer_num]->duration;
 
 	timebase = av_q2d(util_decoder_format_context[session]->streams[util_video_decoder_stream_num[session][packet_index]]->time_base);
+	//Calc pos.
 	if(timebase != 0)
 	{
 		if(util_video_decoder_raw_image[session][packet_index][buffer_num]->pts == AV_NOPTS_VALUE)//If pts is not available, use dts instead.
-			*current_pos = (double)util_video_decoder_raw_image[session][packet_index][buffer_num]->pkt_dts * timebase * 1000;//Calc pos.
+			*current_pos = (double)util_video_decoder_raw_image[session][packet_index][buffer_num]->pkt_dts * timebase * 1000;
 		else
-			*current_pos = (double)util_video_decoder_raw_image[session][packet_index][buffer_num]->pts * timebase * 1000;//Calc pos.
+			*current_pos = (double)util_video_decoder_raw_image[session][packet_index][buffer_num]->pts * timebase * 1000;
 	}
 	else if(framerate != 0.0)
-		*current_pos = current_frame * (1000 / framerate);//Calc frame pos.
+		*current_pos = current_frame * (1000 / framerate);
 
 	y_offset = (uint32_t)util_video_decoder_raw_image[session][packet_index][buffer_num]->data[0];
 	u_offset = (uint32_t)util_video_decoder_raw_image[session][packet_index][buffer_num]->data[1];
@@ -2624,10 +2627,11 @@ uint32_t Util_decoder_mvd_get_image(uint8_t** raw_data, double* current_pos, uin
 		current_frame = (double)util_mvd_video_decoder_raw_image[session][buffer_num]->pts / util_mvd_video_decoder_raw_image[session][buffer_num]->duration;
 
 	timebase = av_q2d(util_decoder_format_context[session]->streams[util_video_decoder_stream_num[session][0]]->time_base);
+	//Calc pos.
 	if(timebase != 0)
-		*current_pos = (double)util_mvd_video_decoder_raw_image[session][buffer_num]->pts * timebase * 1000;//Calc pos.
+		*current_pos = (double)util_mvd_video_decoder_raw_image[session][buffer_num]->pts * timebase * 1000;
 	else if(framerate != 0.0)
-		*current_pos = current_frame * (1000 / framerate);//Calc frame pos.
+		*current_pos = current_frame * (1000 / framerate);
 
 	result = DEF_SUCCESS;
 	if(util_mvd_video_decoder_bgr888)
@@ -2725,15 +2729,16 @@ void Util_decoder_video_skip_image(double* current_pos, uint8_t packet_index, ui
 		current_frame = (double)util_video_decoder_raw_image[session][packet_index][buffer_num]->pts / util_video_decoder_raw_image[session][packet_index][buffer_num]->duration;
 
 	timebase = av_q2d(util_decoder_format_context[session]->streams[util_video_decoder_stream_num[session][packet_index]]->time_base);
+	//Calc pos.
 	if(timebase != 0)
 	{
 		if(util_video_decoder_raw_image[session][packet_index][buffer_num]->pts == AV_NOPTS_VALUE)//If pts is not available, use dts instead.
-			*current_pos = (double)util_video_decoder_raw_image[session][packet_index][buffer_num]->pkt_dts * timebase * 1000;//Calc pos.
+			*current_pos = (double)util_video_decoder_raw_image[session][packet_index][buffer_num]->pkt_dts * timebase * 1000;
 		else
-			*current_pos = (double)util_video_decoder_raw_image[session][packet_index][buffer_num]->pts * timebase * 1000;//Calc pos.
+			*current_pos = (double)util_video_decoder_raw_image[session][packet_index][buffer_num]->pts * timebase * 1000;
 	}
 	else if(framerate != 0.0)
-		*current_pos = current_frame * (1000 / framerate);//Calc frame pos.
+		*current_pos = current_frame * (1000 / framerate);
 
 	av_frame_free(&util_video_decoder_raw_image[session][packet_index][buffer_num]);
 
@@ -2770,10 +2775,11 @@ void Util_decoder_mvd_skip_image(double* current_pos, uint8_t session)
 		current_frame = (double)util_mvd_video_decoder_raw_image[session][buffer_num]->pts / util_mvd_video_decoder_raw_image[session][buffer_num]->duration;
 
 	timebase = av_q2d(util_decoder_format_context[session]->streams[util_video_decoder_stream_num[session][0]]->time_base);
+	//Calc pos.
 	if(timebase != 0)
-		*current_pos = (double)util_mvd_video_decoder_raw_image[session][buffer_num]->pts * timebase * 1000;//Calc pos.
+		*current_pos = (double)util_mvd_video_decoder_raw_image[session][buffer_num]->pts * timebase * 1000;
 	else if(framerate != 0.0)
-		*current_pos = current_frame * (1000 / framerate);//Calc frame pos.
+		*current_pos = current_frame * (1000 / framerate);
 
 	if(util_mvd_video_decoder_raw_image[session][buffer_num])
 	{

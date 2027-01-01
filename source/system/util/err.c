@@ -40,7 +40,7 @@
 //Save.
 #define HID_SAVE_SEL(k)				(bool)((DEF_HID_PHY_PR((k).touch) && DEF_HID_INIT_IN(util_err_save_button, (k))) || DEF_HID_PHY_PR((k).x))
 #define HID_SAVE_CFM(k)				(bool)(((DEF_HID_PR_EM((k).touch, 1) || DEF_HID_HD((k).touch)) && DEF_HID_INIT_LAST_IN(util_err_save_button, (k))) || (DEF_HID_PR_EM((k).x, 1) || DEF_HID_HD((k).x)))
-#define HID_SAVE_DESEL(k)			(bool)(DEF_HID_PHY_NP(((k)).touch) && DEF_HID_PHY_NP((k).x))
+#define HID_SAVE_DESEL(k)			(bool)(DEF_HID_PHY_NP((k).touch) && DEF_HID_PHY_NP((k).x))
 
 #define FONT_SIZE_ERROR				(float)(24.00)	//Font size for API error in px.
 #define FONT_SIZE_ERROR_CONTENT		(float)(13.50)	//Font size for error content (except description) in px.
@@ -364,7 +364,7 @@ static void Util_err_save_callback(void)
 			if(result != DEF_SUCCESS)
 				DEF_LOG_RESULT(Util_log_dump, false, result);
 
-			result = Util_file_save_to_file(file_name.buffer, (DEF_MENU_MAIN_DIR "error/"), (uint8_t*)save_data.buffer , save_data.length, false);
+			result = Util_file_save_to_file(file_name.buffer, (DEF_MENU_MAIN_DIR "error/"), (uint8_t*)save_data.buffer, save_data.length, false);
 			if(result != DEF_SUCCESS)
 				DEF_LOG_RESULT(Util_file_save_to_file, false, result);
 

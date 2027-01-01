@@ -16,7 +16,7 @@
  * @param hint_text (in) Hint text.
  * @param init_text (in) Initial text.
  * @param password_mode (in) Password mode.
- * @param feature (in) Software keyboard feature.
+ * @param features (in) Software keyboard features.
  * @return On success DEF_SUCCESS, on failure DEF_ERR_*.
  * @warning Thread dangerous (untested).
 */

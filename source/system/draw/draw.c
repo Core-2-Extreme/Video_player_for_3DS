@@ -59,7 +59,7 @@
 #define TOP_LCD_WIDTH				(uint16_t)(400)	//Top LCD width.
 #define BOT_LCD_WIDTH				(uint16_t)(320)	//Bottom LCD width.
 #define LCD_WIDTH(lcd)				(uint16_t)((lcd == DRAW_SCREEN_BOTTOM) ? BOT_LCD_WIDTH : TOP_LCD_WIDTH)		//LCD width for specified LCD.
-#define LCD_HEIGHT					(uint16_t)(240)	//Top height.
+#define LCD_HEIGHT					(uint16_t)(240)	//LCD height.
 
 #define TEXTURE_ALIGN				(uint8_t)(8)	//Texture alignment.
 

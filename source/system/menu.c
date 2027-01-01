@@ -759,7 +759,7 @@ void Menu_main(void)
 				Draw_texture(&menu_sapp_close_button[APP_7], menu_sapp_close_button[APP_7].selected ? DEF_DRAW_RED : DEF_DRAW_WEAK_RED, 285, 80, 15, 15.0);
 				Draw_c("X", 287.5, 80, FONT_SIZE_CLOSE_BUTTON, DEF_DRAW_RED);
 			}
-#endif //DEF_SAPP7_ENABLE_ICON
+#endif //DEF_SAPP7_ENABLE
 
 			Draw_texture(&menu_sem_button, menu_sem_button.selected ? DEF_DRAW_CYAN : DEF_DRAW_WEAK_CYAN, 260, 170, 60, 60);
 

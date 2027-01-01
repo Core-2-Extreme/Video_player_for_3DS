@@ -43,8 +43,8 @@ uint32_t Ftp_receive_data(int32_t socket_handle, uint8_t* buffer, uint32_t buffe
 /**
  * @brief Send data via data connection.
  * @param socket_handle (in) Socket handle for data connection.
- * @param buffer (out) Data to be sent.
- * @param buffer_size (in) Buffer size.
+ * @param buffer (in) Data to be sent.
+ * @param size (in) Buffer size.
  * @return On success DEF_SUCCESS, on failure DEF_ERR_*.
  * @note Thread safe.
 */

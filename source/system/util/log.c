@@ -35,7 +35,7 @@
 #define HID_PRE_ITEM_CFM(k)				(bool)(DEF_HID_PHY_PR((k).c_down) || DEF_HID_PHY_HE((k).c_down))
 //Pan left.
 #define HID_PAN_LEFT_CFM(k)				(bool)(DEF_HID_PHY_PR((k).c_left) || DEF_HID_PHY_HE((k).c_left))
-//Pan Right.
+//Pan right.
 #define HID_PAN_RIGHT_CFM(k)			(bool)(DEF_HID_PHY_PR((k).c_right) || DEF_HID_PHY_HE((k).c_right))
 
 #define FONT_SIZE_ERROR					(float)(13.50)	//Font size for API error in px.

@@ -2190,7 +2190,7 @@ static bool Ftp_is_loopback_ip(uint32_t address)
 {
 	uint8_t address_a = ((address) >> 24);
 
-    if(address_a == 127)
+	if(address_a == 127)
 		return true;
 	else
 		return false;
@@ -2201,11 +2201,11 @@ static bool Ftp_is_local_ip(uint32_t address)
 	uint8_t address_a = ((address) >> 24);
 	uint8_t address_b = ((address) >> 16);
 
-    if(address_a == 10)
+	if(address_a == 10)
 		return true;//Class A.
-    else if(address_a == 172 && address_b >= 16 && address_b <= 31)
+	else if(address_a == 172 && address_b >= 16 && address_b <= 31)
 		return true;//Class B.
-    else if(address_a == 192 && address_b == 168)
+	else if(address_a == 192 && address_b == 168)
 		return true;//Class C.
 	else
 		return false;

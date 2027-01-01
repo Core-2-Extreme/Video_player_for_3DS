@@ -87,8 +87,8 @@ double Draw_query_fps(void);
 /**
  * @brief Initialize a texture.
  * @param image (out) Pointer for texture.
- * @param tex_size_x (in) Texture width (up to DEF_DRAW_MAX_TEXTURE_SIZE).
- * @param tex_size_y (in) Texture height (up to DEF_DRAW_MAX_TEXTURE_SIZE).
+ * @param width (in) Texture width (up to DEF_DRAW_MAX_TEXTURE_SIZE).
+ * @param height (in) Texture height (up to DEF_DRAW_MAX_TEXTURE_SIZE).
  * @param color_format (in) Color format (RAW_PIXEL_ABGR8888, RAW_PIXEL_BGR888 or RAW_PIXEL_RGB565LE).
  * @return On success DEF_SUCCESS, on failure DEF_ERR_*.
  * @note Thread safe.
@@ -327,7 +327,7 @@ uint32_t Draw_get_free_sheet_num(void);
  * @brief Load texture data from .t3x file.
  * @param file_path (in) File path.
  * @param sheet_map_num (in) Internal sheet index.
- * @param return_image (out) Array for texture data, the array will be allocated inside of function.
+ * @param return_image (out) Array for texture data.
  * @param start_num (in) Array offset.
  * @param num_of_array (in) Array size.
  * @return On success DEF_SUCCESS, on failure DEF_ERR_*.
@@ -452,7 +452,7 @@ void Draw_large_texture(Draw_large_image_data* large_image, uint32_t abgr8888, f
 /**
  * @brief Draw large texture.
  * Do nothing if draw API is not initialized.
- * @param image (in/out) Pointer for large texture.
+ * @param large_image (in/out) Pointer for large texture.
  * @param abgr8888 (in) Texture color.
  * @param x (in) X position (in px).
  * @param y (in) Y position (in px).

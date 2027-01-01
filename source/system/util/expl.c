@@ -484,8 +484,7 @@ void Util_expl_main(const Hid_info* key, double scroll_speed)
 				uint32_t new_offset = util_expl_y_offset;
 				int32_t changes = 0;
 
-				//Store value less than integer (e.g. if input value is 4.6
-				//remaining will be 0.6 and changes will be 4).
+				//Store fraction part.
 				util_expl_move_remaining += (key->touch_y_move * scroll_speed / 8);
 				changes = (int32_t)util_expl_move_remaining;
 				util_expl_move_remaining -= changes;
@@ -651,7 +650,7 @@ void Util_expl_main(const Hid_info* key, double scroll_speed)
 			if (HID_NEXT_FILE_CFM(*key))
 			{
 				if (util_expl_active_index < (NUM_OF_DISPLAYED_ITEMS - 1) && ((uint32_t)util_expl_active_index + 1) < util_expl_num_of_files)
-					util_expl_active_index++; 
+					util_expl_active_index++;
 				else if ((util_expl_y_offset + util_expl_active_index + 1) < util_expl_num_of_files)
 					util_expl_y_offset++;
 			}

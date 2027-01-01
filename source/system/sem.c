@@ -413,8 +413,8 @@
 #define LICENSE_X							(double)(10)	//X offset for license in px.
 #define LICENSE_Y							(double)(30)	//Y offset for license in px.
 #define LICENSE_SPACE_Y						(double)(5)		//Element spacing for license (for Y direction) in px.
-#define LICENSE_WIDTH						(double)(300)	//Element width for lang in px.
-#define LICENSE_HEIGHT						(double)(15)	//Element height for lang in px.
+#define LICENSE_WIDTH						(double)(300)	//Element width for license in px.
+#define LICENSE_HEIGHT						(double)(15)	//Element height for license in px.
 	#define LICENSE_SUB_APP_SPACE_X			(double)(5)		//Element spacing for sub app name (for X direction) in px.
 
 #define SUB_TITLE_WIDTH						(double)(300)	//Element width for sub title in px.
@@ -455,7 +455,7 @@
 #endif //(DEF_CURL_API_ENABLE && DEF_SEM_ENABLE_UPDATER)
 //Languages.
 #define FONT_SIZE_LANG						(float)(22.50)	//Font size for each language button.
-#define FONT_SIZE_LANG_CN_DE_WORKAROUND		(float)(19.50)	//Font size for chinese button in German (temporal workaround).
+#define FONT_SIZE_LANG_CN_DE_WORKAROUND		(float)(19.50)	//Font size for chinese button in German (temporary workaround).
 //Font.
 #define FONT_SIZE_FONT_NAME					(float)(13.50)	//Font size for font names.
 //Wireless.
@@ -1339,7 +1339,7 @@ void Sem_init(void)
 		if(!Util_str_has_data(&data[12]))
 		{
 			Util_str_init(&data[12]);
-			Util_str_set(&data[12], "175");//Time to turn off LCDs default value.
+			Util_str_set(&data[12], "175");//Time to enter sleep default value.
 		}
 
 		if(!Util_str_has_data(&data[11]) || !Util_str_has_data(&data[12]))
@@ -2925,7 +2925,7 @@ void Sem_hid(const Hid_info* key)
 					}
 					else if(HID_LCD_SLEEP_BAR_CFM(*key))
 					{
-						//Update time enter sleep.
+						//Update time to enter sleep.
 						uint16_t new_time = (580 * ((key->touch_x - 15) / 290.0)) + 20;
 
 						if(new_time < 20)
@@ -2965,7 +2965,7 @@ void Sem_hid(const Hid_info* key)
 				{
 					if (HID_CTRL_SCROLL_SPEED_BAR_CFM(*key))
 					{
-						//Update time to turn off LCD.
+						//Update scroll speed.
 						double new_speed = (1.95 * ((key->touch_x - 15) / 290.0)) + 0.05;
 
 						if(new_speed < 0.05)
@@ -2982,14 +2982,14 @@ void Sem_hid(const Hid_info* key)
 					if (HID_FONT_LOAD_ALL_CFM(*key) && !is_exfont_busy)
 					{
 						for (uint16_t i = 0; i < DEF_EXFONT_NUM_OF_FONT_NAME; i++)
-							Exfont_set_external_font_request_state(i ,true);
+							Exfont_set_external_font_request_state(i, true);
 
 						Exfont_request_load_external_font();
 					}
 					else if (HID_FONT_UNLOAD_ALL_CFM(*key) && !is_exfont_busy)
 					{
 						for (uint16_t i = 1; i < DEF_EXFONT_NUM_OF_FONT_NAME; i++)
-							Exfont_set_external_font_request_state(i ,false);
+							Exfont_set_external_font_request_state(i, false);
 
 						Exfont_request_unload_external_font();
 					}
@@ -3003,13 +3003,13 @@ void Sem_hid(const Hid_info* key)
 								{
 									if(i != 0)
 									{
-										Exfont_set_external_font_request_state(i ,false);
+										Exfont_set_external_font_request_state(i, false);
 										Exfont_request_unload_external_font();
 									}
 								}
 								else
 								{
-									Exfont_set_external_font_request_state(i ,true);
+									Exfont_set_external_font_request_state(i, true);
 									Exfont_request_load_external_font();
 								}
 
@@ -3504,7 +3504,7 @@ static void Sem_language_button(const Sem_language* language, const char* curren
 		Str_data* msg = &sem_msg[language->msg];
 
 		color = ((strcmp(current_lang, language->lang) == 0) ? selected_color : color);
-		//Temporal workaround for UI overflow.
+		//Temporary workaround for UI overflow.
 		if(strcmp(current_lang, "de") == 0 && strcmp(language->lang, "zh-cn") == 0)
 			font_size = FONT_SIZE_LANG_CN_DE_WORKAROUND;
 
@@ -3784,7 +3784,7 @@ static void Sem_get_system_info(void)
 {
 	bool was_charging = false;
 	uint8_t is_charging = 0;
-    uint8_t temp[4] = { 0, };
+	uint8_t temp[4] = { 0, };
 	uint32_t result = DEF_ERR_OTHER;
 	char ssid[33] = { 0, };
 	time_t unix_time = time(NULL);
@@ -3801,14 +3801,14 @@ static void Sem_get_system_info(void)
 		state.is_charging = (bool)is_charging;
 
 	//Original: https://github.com/LumaTeam/Luma3DS/blob/v13.4/sysmodules/rosalina/source/menu.c#L224-L237
-    result = MCUHWC_ReadRegister(0x0A, temp, sizeof(temp));
+	result = MCUHWC_ReadRegister(0x0A, temp, sizeof(temp));
 	if(result == DEF_SUCCESS)
-    {
-        state.battery_temp = temp[0];
-        state.battery_level = ((temp[1] + (temp[2] / 256.0)) + 0.05);
+	{
+		state.battery_temp = temp[0];
+		state.battery_level = ((temp[1] + (temp[2] / 256.0)) + 0.05);
 		state.battery_level = (state.battery_level >= 100 ? 100 : state.battery_level);
-        state.battery_voltage = ((0.02 * temp[3]) + 0.005);
-    }
+		state.battery_voltage = ((0.02 * temp[3]) + 0.005);
+	}
 	else
 	{
 		uint8_t ptmu_battery_level = 0;

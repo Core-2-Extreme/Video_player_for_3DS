@@ -148,7 +148,7 @@ uint32_t Util_muxer_open_video_file(const char* file_path, uint8_t session)
 
 	if(util_video_muxer_stream_num[session] == UINT8_MAX)
 	{
-		DEF_LOG_STRING("No audio data was found.");
+		DEF_LOG_STRING("No video data was found.");
 		goto other;
 	}
 

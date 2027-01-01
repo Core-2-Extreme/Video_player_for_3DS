@@ -29,8 +29,8 @@ typedef enum
 
 	JSON_TYPE_STRING,	//Value type is "String", size will be string length without null terminator.
 	JSON_TYPE_NUMBER,	//Value type is number, size will be sizeof(double).
-	JSON_TYPE_BOOL,		//Value type is bool, size will be sizeof(bool),
-	JSON_TYPE_NULL,		//Value type is null, size will be 0 and data will be NULL,
+	JSON_TYPE_BOOL,		//Value type is bool, size will be sizeof(bool).
+	JSON_TYPE_NULL,		//Value type is null, size will be 0 and data will be NULL.
 
 	JSON_TYPE_MAX,
 } Json_value_type;

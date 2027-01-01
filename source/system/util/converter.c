@@ -30,9 +30,9 @@
 #define D(u) ((u) - 128)
 #define E(v) ((v) - 128)
 
-#define YUV2R(y, v) 	CLIP((298 * C(y) + 409 * E(v) + 128) >> 8)
-#define YUV2G(y, u, v) 	CLIP((298 * C(y) - 100 * D(u) - 208 * E(v) + 128) >> 8)
-#define YUV2B(y, u) 	CLIP((298 * C(y) + 516 * D(u) + 128) >> 8)
+#define YUV2R(y, v)		CLIP((298 * C(y) + 409 * E(v) + 128) >> 8)
+#define YUV2G(y, u, v)	CLIP((298 * C(y) - 100 * D(u) - 208 * E(v) + 128) >> 8)
+#define YUV2B(y, u)		CLIP((298 * C(y) + 516 * D(u) + 128) >> 8)
 #endif //DEF_CONVERTER_SW_API_ENABLE
 
 //Typedefs.
@@ -245,10 +245,10 @@ static bool util_y2r_init = false;
 uint32_t Util_converter_convert_color(Converter_color_parameters* parameters)
 {
 	//We can't get rid of this "int" because library uses "int" type as args.
-	int src_line_size[4] = { 0, 0, 0, 0, };
-	int dst_line_size[4] = { 0, 0, 0, 0, };
-	uint8_t* src_data[4] = { NULL, NULL, NULL, NULL, };
-	uint8_t* dst_data[4] = { NULL, NULL, NULL, NULL, };
+	int src_line_size[4] = { 0, };
+	int dst_line_size[4] = { 0, };
+	uint8_t* src_data[4] = { 0, };
+	uint8_t* dst_data[4] = { 0, };
 	int32_t converted_image_size = 0;
 	int32_t ffmpeg_result = 0;
 	struct SwsContext* sws_context = NULL;
@@ -321,8 +321,8 @@ uint32_t Util_converter_convert_color(Converter_color_parameters* parameters)
 #if DEF_CONVERTER_SW_FFMPEG_AUDIO_API_ENABLE
 uint32_t Util_converter_convert_audio(Converter_audio_parameters* parameters)
 {
-	uint8_t* src_data[AV_NUM_DATA_POINTERS] = { NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, };
-	uint8_t* dst_data[AV_NUM_DATA_POINTERS] = { NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, };
+	uint8_t* src_data[AV_NUM_DATA_POINTERS] = { 0, };
+	uint8_t* dst_data[AV_NUM_DATA_POINTERS] = { 0, };
 	int32_t ffmpeg_result = 0;
 	AVChannelLayout out_ch_layout = AV_CHANNEL_LAYOUT_MONO;
 	AVChannelLayout in_ch_layout = AV_CHANNEL_LAYOUT_MONO;

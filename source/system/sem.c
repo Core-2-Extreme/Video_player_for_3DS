@@ -1334,7 +1334,7 @@ void Sem_init(void)
 		if(!Util_str_has_data(&data[11]))
 		{
 			Util_str_init(&data[11]);
-			Util_str_set(&data[11], "175");//Screen mode default value.
+			Util_str_set(&data[11], "0");//Screen mode default value.
 		}
 		if(!Util_str_has_data(&data[12]))
 		{

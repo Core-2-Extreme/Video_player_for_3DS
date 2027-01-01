@@ -1923,7 +1923,8 @@ uint32_t Util_decoder_mvd_decode(uint8_t session)
 		util_mvd_video_decoder_packet_size = util_video_decoder_packet[session][0]->size;
 		linearFree(util_mvd_video_decoder_packet);//MVD requires linear RAM.
 		util_mvd_video_decoder_packet = NULL;
-		util_mvd_video_decoder_packet = (uint8_t*)malloc(util_mvd_video_decoder_packet_size);
+		//MVD requires data to be allocated on linear RAM.
+		util_mvd_video_decoder_packet = (uint8_t*)linearAlloc(util_mvd_video_decoder_packet_size);
 		if(!util_mvd_video_decoder_packet)
 		{
 			util_mvd_video_decoder_packet_size = 0;
@@ -2135,7 +2136,7 @@ uint32_t Util_decoder_mvd_decode(uint8_t session)
 	return DEF_ERR_TRY_AGAIN;
 
 	try_again_no_output:
-	free(util_mvd_video_decoder_raw_image[session][buffer_num]->data[0]);
+	linearFree(util_mvd_video_decoder_raw_image[session][buffer_num]->data[0]);//MVD requires linear RAM.
 	util_mvd_video_decoder_raw_image[session][buffer_num]->data[0] = NULL;
 	av_frame_free(&util_mvd_video_decoder_raw_image[session][buffer_num]);
 	return DEF_ERR_DECODER_TRY_AGAIN_NO_OUTPUT;
@@ -2145,21 +2146,21 @@ uint32_t Util_decoder_mvd_decode(uint8_t session)
 
 	need_more_packet:
 	util_video_decoder_packet_ready[session][0] = false;
-	free(util_mvd_video_decoder_raw_image[session][buffer_num]->data[0]);
+	linearFree(util_mvd_video_decoder_raw_image[session][buffer_num]->data[0]);//MVD requires linear RAM.
 	util_mvd_video_decoder_raw_image[session][buffer_num]->data[0] = NULL;
 	av_packet_free(&util_video_decoder_packet[session][0]);
 	av_frame_free(&util_mvd_video_decoder_raw_image[session][buffer_num]);
 	return DEF_ERR_NEED_MORE_INPUT;
 
 	out_of_memory:
-	free(util_mvd_video_decoder_raw_image[session][buffer_num]->data[0]);
+	linearFree(util_mvd_video_decoder_raw_image[session][buffer_num]->data[0]);//MVD requires linear RAM.
 	util_mvd_video_decoder_raw_image[session][buffer_num]->data[0] = NULL;
 	av_frame_free(&util_mvd_video_decoder_raw_image[session][buffer_num]);
 	return DEF_ERR_OUT_OF_MEMORY;
 
 	ffmpeg_api_failed:
 	util_video_decoder_packet_ready[session][0] = false;
-	free(util_mvd_video_decoder_raw_image[session][buffer_num]->data[0]);
+	linearFree(util_mvd_video_decoder_raw_image[session][buffer_num]->data[0]);//MVD requires linear RAM.
 	util_mvd_video_decoder_raw_image[session][buffer_num]->data[0] = NULL;
 	av_packet_free(&util_video_decoder_packet[session][0]);
 	av_frame_free(&util_mvd_video_decoder_raw_image[session][buffer_num]);
@@ -2167,7 +2168,7 @@ uint32_t Util_decoder_mvd_decode(uint8_t session)
 
 	nintendo_api_failed:
 	util_video_decoder_packet_ready[session][0] = false;
-	free(util_mvd_video_decoder_raw_image[session][buffer_num]->data[0]);
+	linearFree(util_mvd_video_decoder_raw_image[session][buffer_num]->data[0]);//MVD requires linear RAM.
 	util_mvd_video_decoder_raw_image[session][buffer_num]->data[0] = NULL;
 	av_packet_free(&util_video_decoder_packet[session][0]);
 	av_frame_free(&util_mvd_video_decoder_raw_image[session][buffer_num]);

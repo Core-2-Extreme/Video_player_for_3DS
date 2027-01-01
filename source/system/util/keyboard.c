@@ -170,6 +170,8 @@ void Util_keyboard_exit(void)
 	util_keyboard_password_mode = SWKBD_PASSWORD_NONE;
 	util_keyboard_type = SWKBD_TYPE_NORMAL;
 	swkbdSetDictionary(&util_keyboard, util_keyboard_user_words, 0);
+	Util_str_free(&util_keyboard_init_text);
+	Util_str_free(&util_keyboard_hint_text);
 }
 
 static uint32_t Util_keyboard_init_internal(Keyboard_type type, Keyboard_acceptable_input valid_type, Keyboard_display_button button_type,

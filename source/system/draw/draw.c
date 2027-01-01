@@ -1499,6 +1499,7 @@ uint32_t Draw_load_texture_internal(const char* file_path, uint32_t sheet_map_nu
 	return DEF_ERR_OTHER;
 
 	out_of_memory:
+	Draw_free_texture(sheet_map_num);
 	return DEF_ERR_OUT_OF_MEMORY;
 }
 

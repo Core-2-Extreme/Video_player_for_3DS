@@ -782,6 +782,8 @@ static uint32_t Util_converter_y2r_yuv420p(const uint8_t* yuv420p, uint8_t** out
 	return DEF_ERR_OUT_OF_MEMORY;
 
 	nintendo_api_failed:
+	free(*out);
+	*out = NULL;
 	return result;
 }
 #endif //DEF_CONVERTER_HW_API_ENABLE

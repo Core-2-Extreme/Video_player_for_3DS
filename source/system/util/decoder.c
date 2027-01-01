@@ -545,12 +545,12 @@ uint32_t Util_decoder_open_file(const char* path, uint8_t* num_of_audio_tracks, 
 	return DEF_ERR_ALREADY_INITIALIZED;
 
 	ffmpeg_api_failed:
-	avformat_free_context(util_decoder_format_context[session]);
+	avformat_close_input(&util_decoder_format_context[session]);
 	av_dict_free(&options);
 	return DEF_ERR_FFMPEG_RETURNED_NOT_SUCCESS;
 
 	other:
-	avformat_free_context(util_decoder_format_context[session]);
+	avformat_close_input(&util_decoder_format_context[session]);
 	av_dict_free(&options);
 	return DEF_ERR_OTHER;
 }

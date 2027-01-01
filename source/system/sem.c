@@ -1576,7 +1576,7 @@ void Sem_init(void)
 	Util_watch_add(WATCH_HANDLE_SETTINGS_MENU, &sem_record_bottom_lcd_button.selected, sizeof(sem_record_bottom_lcd_button.selected));
 
 	//License.
-	Util_watch_add(WATCH_HANDLE_SETTINGS_MENU, &sem_license_this_app_button, sizeof(sem_license_this_app_button));
+	Util_watch_add(WATCH_HANDLE_SETTINGS_MENU, &sem_license_this_app_button.selected, sizeof(sem_license_this_app_button.selected));
 	for(uint8_t i = 0; i < DEF_UTIL_LIB_INFO_COUNT; i++)
 		Util_watch_add(WATCH_HANDLE_SETTINGS_MENU, &sem_license_buttons[i].selected, sizeof(sem_license_buttons[i].selected));
 
